@@ -1,0 +1,21 @@
+{
+  "name": "HSE Environment Management",
+  "short_name": "HSE Env",
+  "description": "Aplikasi monitoring Produksi, Water, LB3, dan Energy",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B0908",
+  "theme_color": "#0B0908",
+  "icons": [
+    {
+      "src": "https://placehold.co/192x192/0B0908/E2C275?text=HSE",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://placehold.co/512x512/0B0908/E2C275?text=HSE",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

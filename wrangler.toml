@@ -1,0 +1,17 @@
+name = "hse-environment-app"
+main = "src/worker.js"
+compatibility_date = "2024-11-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[vars]
+TIDB_DATABASE = "hse_environment"
+# Set secret berikut via CLI (`npx wrangler secret put ...`) atau Dashboard Cloudflare:
+# - TIDB_HOST
+# - TIDB_USER
+# - TIDB_PASSWORD
+# - SESSION_SECRET
+# - GAS_DRIVE_URL
+# - GAS_SECRET
