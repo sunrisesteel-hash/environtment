@@ -77,26 +77,26 @@
   <!-- ========================================================= -->
   <!-- 1. HALAMAN LOGIN (Split White Card ala Referensi Voyger)  -->
   <!-- ========================================================= -->
-  <section id="loginView" class="relative flex min-h-screen items-center justify-center p-4 sm:p-8 overflow-hidden">
+  <section id="loginView" class="relative flex min-h-screen md:h-screen items-center justify-center p-3 sm:p-6 overflow-hidden">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_#1e3a2d_0%,_#0B0908_65%)]"></div>
-    <div class="relative z-10 grid w-full max-w-5xl grid-cols-1 md:grid-cols-2 rounded-[32px] bg-white p-4 sm:p-5 shadow-2xl overflow-hidden">
+    <div class="relative z-10 grid w-full max-w-5xl grid-cols-1 md:grid-cols-2 md:h-[calc(100vh-3rem)] md:max-h-[620px] rounded-[32px] bg-white p-3 sm:p-4 shadow-2xl overflow-hidden">
       <!-- Sisi Kiri: Form Login -->
-      <div class="flex flex-col justify-center px-5 py-8 sm:px-10 sm:py-10 text-gray-900">
-        <div class="flex items-center gap-3 mb-7">
-          <div class="flex h-11 w-11 items-center justify-center rounded-full bg-[#345646] text-white shadow">
+      <div class="flex flex-col justify-center px-5 py-6 sm:px-9 sm:py-6 text-gray-900">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#345646] text-white shadow">
             <i data-lucide="leaf" class="h-5 w-5"></i>
           </div>
           <span class="text-sm font-bold tracking-widest text-[#345646] uppercase">HSE Environment</span>
         </div>
 
-        <h1 class="text-3xl sm:text-4xl font-bold leading-tight text-gray-900 mb-3">
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight text-gray-900 mb-2">
           Monitoring lingkungan lebih rapi
         </h1>
-        <p class="text-sm text-gray-500 mb-7">
+        <p class="text-xs sm:text-sm text-gray-500 mb-6">
           Masuk untuk mengelola data Produksi, Water, LB3, Energy &amp; Emission.
         </p>
 
-        <form id="loginForm" class="space-y-4">
+        <form id="loginForm" class="space-y-3.5">
           <div>
             <input
               id="loginUsername"
@@ -143,30 +143,38 @@
         </p>
       </div>
 
-      <!-- Sisi Kanan / Bawah (Mobile): Gambar GIF Animasi -->
-      <div class="relative flex h-64 sm:h-72 md:h-full md:min-h-[520px] mt-2 md:mt-0 rounded-[24px] overflow-hidden bg-[#0b1f16]">
+      <!-- Sisi Kanan / Bawah (Mobile): Gambar GIF Animasi Utuh Tanpa Potong -->
+      <div class="relative flex items-center justify-center h-64 sm:h-72 md:h-full mt-2 md:mt-0 rounded-[24px] overflow-hidden bg-[#0b1f16]">
+        <!-- Layer Latar: Menutup penuh sisa area dengan efek blur senada -->
+        <img
+          src="login-anim.gif"
+          alt=""
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl"
+        />
+        <!-- Layer Utama: Gambar GIF utuh 100% tanpa terpotong -->
         <img
           src="login-anim.gif"
           alt="Animasi HSE Environment"
-          class="h-full w-full object-cover object-center"
+          class="relative z-10 h-full w-full object-contain object-center"
           onerror="this.onerror=null; this.src='https://placehold.co/800x900/0b1f16/E2C275?text=login-anim.gif';"
         />
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20"></div>
+        <div class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/45 via-transparent to-black/15"></div>
         <!-- Floating Glass Badges -->
-        <div class="absolute left-3 top-3 sm:left-5 sm:top-5 flex items-center gap-2 rounded-2xl bg-white/15 px-3 py-1.5 sm:px-4 sm:py-2.5 text-white backdrop-blur-md border border-white/25">
-          <div class="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-white/20">
-            <i data-lucide="droplets" class="h-3.5 w-3.5 sm:h-4 sm:w-4"></i>
+        <div class="absolute left-3 top-3 sm:left-4 sm:top-4 z-20 flex items-center gap-2 rounded-2xl bg-white/15 px-3 py-1.5 sm:px-3.5 sm:py-2 text-white backdrop-blur-md border border-white/25">
+          <div class="flex h-7 w-7 items-center justify-center rounded-full bg-white/20">
+            <i data-lucide="droplets" class="h-3.5 w-3.5"></i>
           </div>
           <div class="leading-tight">
-            <p class="text-[11px] sm:text-xs font-semibold">Water &amp; Waste</p>
-            <p class="text-[9px] sm:text-[10px] text-white/80">Clean • Waste • Recycle</p>
+            <p class="text-[11px] font-semibold">Water &amp; Waste</p>
+            <p class="text-[9px] text-white/80">Clean • Waste • Recycle</p>
           </div>
         </div>
-        <div class="absolute right-3 top-1/2 -translate-y-1/2 rounded-2xl bg-black/35 px-3 py-1.5 sm:px-4 sm:py-2.5 text-white backdrop-blur-md border border-white/20">
-          <p class="text-[11px] sm:text-xs font-semibold text-[#E2C275]">Energy &amp; Emission</p>
-          <p class="text-[9px] sm:text-[10px] text-white/80">Monitoring real-time</p>
+        <div class="absolute right-3 top-1/2 -translate-y-1/2 z-20 rounded-2xl bg-black/45 px-3 py-1.5 sm:px-3.5 sm:py-2 text-white backdrop-blur-md border border-white/20">
+          <p class="text-[11px] font-semibold text-[#E2C275]">Energy &amp; Emission</p>
+          <p class="text-[9px] text-white/80">Monitoring real-time</p>
         </div>
-        <div class="absolute bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-3.5 py-1 sm:px-4 sm:py-1.5 text-[10px] sm:text-xs font-semibold text-[#1f352b] shadow-lg">
+        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap rounded-full bg-white/90 px-3.5 py-1 text-[10px] sm:text-xs font-semibold text-[#1f352b] shadow-lg">
           LB3 &amp; Produksi Terintegrasi
         </div>
       </div>
