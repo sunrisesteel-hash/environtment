@@ -1,0 +1,8 @@
+{
+  "name": "hse-environment-app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@tidbcloud/serverless": "^0.1.1"
+  }
+}
