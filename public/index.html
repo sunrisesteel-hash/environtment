@@ -198,6 +198,10 @@
             <i data-lucide="cloud" class="w-5 h-5"></i>
             <span class="text-[10px] tracking-wider uppercase">Emission</span>
           </button>
+          <button id="navAdminBtn" onclick="openAdminDrawer()" class="hidden flex flex-col items-center gap-1 text-[#F3E1A9] hover:text-white transition shrink-0">
+            <i data-lucide="shield" class="w-5 h-5"></i>
+            <span class="text-[10px] tracking-wider uppercase">Admin</span>
+          </button>
           <div class="h-6 w-px bg-white/20"></div>
           <button onclick="handleLogout()" class="flex flex-col items-center gap-1 text-rose-300 hover:text-rose-200 transition shrink-0">
             <i data-lucide="log-out" class="w-5 h-5"></i>
@@ -316,7 +320,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="openInputModal()" class="h-10 px-4 sm:px-5 rounded-full gold-btn text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 transition">
+          <button id="btnInputData" onclick="openInputModal()" class="h-10 px-4 sm:px-5 rounded-full gold-btn text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 transition">
             <i data-lucide="plus" class="w-4 h-4"></i>
             <span>Input Data</span>
           </button>
@@ -405,6 +409,84 @@
           Tambahkan
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ======================================================
+       DRAWER ADMIN: KELOLA USER
+  ====================================================== -->
+  <div id="adminDrawer" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-2 sm:p-5">
+    <div class="w-full max-w-5xl max-h-[92vh] glass-panel rounded-2xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl border border-[#E2C275]/40">
+      <div class="px-4 sm:px-6 py-4 border-b border-white/15 flex items-center justify-between bg-black/30">
+        <div class="flex items-center gap-3">
+          <button onclick="closeAdminDrawer()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div>
+            <h3 class="text-lg sm:text-xl font-bold text-white">Admin — Kelola User</h3>
+            <p class="text-xs text-gray-300">Atur level akses: Admin (edit/tambah/hapus), Operator (input/lihat), User (lihat)</p>
+          </div>
+        </div>
+        <button onclick="openUserModal()" class="h-10 px-4 sm:px-5 rounded-full gold-btn text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 transition">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>Tambah User</span>
+        </button>
+      </div>
+      <div class="flex-1 overflow-auto p-4 sm:p-6">
+        <div class="w-full overflow-x-auto rounded-2xl border border-white/15 bg-black/25">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-white/10 text-[11px] uppercase tracking-wider text-[#F3E1A9] border-b border-white/15">
+              <tr>
+                <th class="px-4 py-3">#</th>
+                <th class="px-4 py-3">Username</th>
+                <th class="px-4 py-3">Nama Lengkap</th>
+                <th class="px-4 py-3">Level / Role</th>
+                <th class="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersBody" class="divide-y divide-white/10 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT USER -->
+  <div id="userModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md glass-panel rounded-3xl p-6 shadow-2xl border border-[#E2C275]/40 space-y-4">
+      <div class="flex items-center justify-between">
+        <h4 id="userModalTitle" class="text-base font-bold text-white">Tambah User Baru</h4>
+        <button onclick="closeUserModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="userForm" class="space-y-3.5">
+        <input type="hidden" id="editUserId" />
+        <div>
+          <label class="block text-xs text-gray-300 uppercase tracking-wider mb-1">Username</label>
+          <input id="formUsername" type="text" required class="w-full h-11 px-4 rounded-xl bg-black/50 border border-white/25 text-white text-sm focus:outline-none focus:border-[#E2C275]" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-300 uppercase tracking-wider mb-1">Nama Lengkap</label>
+          <input id="formNamaLengkap" type="text" required class="w-full h-11 px-4 rounded-xl bg-black/50 border border-white/25 text-white text-sm focus:outline-none focus:border-[#E2C275]" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-300 uppercase tracking-wider mb-1">Password <span id="passHint" class="text-[10px] text-gray-400 normal-case"></span></label>
+          <input id="formPassword" type="password" class="w-full h-11 px-4 rounded-xl bg-black/50 border border-white/25 text-white text-sm focus:outline-none focus:border-[#E2C275]" />
+        </div>
+        <div>
+          <label class="block text-xs text-gray-300 uppercase tracking-wider mb-1">Level / Role</label>
+          <select id="formRole" class="w-full h-11 px-3.5 rounded-xl bg-black/50 border border-white/25 text-white text-sm focus:outline-none focus:border-[#E2C275]">
+            <option value="admin" class="bg-[#14110F]">Admin (Edit, Tambah, Hapus)</option>
+            <option value="operator" class="bg-[#14110F]">Operator (Input Data &amp; Lihat)</option>
+            <option value="user" class="bg-[#14110F]">User (Hanya Lihat)</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeUserModal()" class="h-10 px-4 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold">Batal</button>
+          <button type="submit" class="h-10 px-5 rounded-full gold-btn text-xs font-bold uppercase tracking-wider">Simpan</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -609,6 +691,12 @@
     let activeCarouselIdx = 0;
     let activeModuleKey = 'produksi';
     let currentMasterKey = null;
+    let currentUser = { id: 1, username: 'admin', nama_lengkap: 'Administrator HSE', role: 'admin' };
+    let usersList = [
+      { id: 1, username: 'admin', nama_lengkap: 'Administrator HSE', role: 'admin' },
+      { id: 2, username: 'operator1', nama_lengkap: 'Operator Lapangan', role: 'operator' },
+      { id: 3, username: 'viewer1', nama_lengkap: 'Staff Monitoring', role: 'user' }
+    ];
     let masterOptions = {
       mesin_produksi: ['CZL1', 'CZL2'],
       kategori_waste: ['Waste Input', 'Waste Output'],
@@ -673,11 +761,13 @@
 
       if (IS_PREVIEW) {
         if (username && password) {
-          document.getElementById('userDisplay').textContent = username;
+          const found = usersList.find(u => u.username === username);
+          currentUser = found || { id: 99, username, nama_lengkap: username, role: 'admin' };
+          applyRoleUI();
           document.getElementById('loginView').classList.add('hidden');
           document.getElementById('appView').classList.remove('hidden');
           renderCarousel();
-          showToast('Login berhasil (Mode Preview)');
+          showToast(`Login berhasil sebagai ${currentUser.role.toUpperCase()} (Mode Preview)`);
         }
         return;
       }
@@ -694,7 +784,8 @@
           showToast(data.error || 'Login gagal', 'error');
           return;
         }
-        document.getElementById('userDisplay').textContent = data.user.nama_lengkap || data.user.username;
+        currentUser = data.user;
+        applyRoleUI();
         document.getElementById('loginView').classList.add('hidden');
         document.getElementById('appView').classList.remove('hidden');
         await loadMasterOptions();
@@ -705,13 +796,36 @@
       }
     });
 
+    function applyRoleUI() {
+      const roleLabel = currentUser.role ? currentUser.role.toUpperCase() : 'USER';
+      document.getElementById('userDisplay').textContent = `${currentUser.nama_lengkap || currentUser.username} (${roleLabel})`;
+      const adminBtn = document.getElementById('navAdminBtn');
+      if (currentUser.role === 'admin') {
+        adminBtn.classList.remove('hidden');
+      } else {
+        adminBtn.classList.add('hidden');
+      }
+      const inputBtn = document.getElementById('btnInputData');
+      if (currentUser.role === 'user') {
+        inputBtn.classList.add('hidden');
+      } else {
+        inputBtn.classList.remove('hidden');
+      }
+    }
+
     async function checkSession() {
       try {
         const res = await fetch(`${API_URL}/auth/me`, { credentials: 'include' });
         if (res.ok) {
           const data = await res.json();
           if (data.success && data.user) {
-            document.getElementById('userDisplay').textContent = data.user.nama || data.user.username;
+            currentUser = {
+              id: data.user.uid,
+              username: data.user.username,
+              nama_lengkap: data.user.nama || data.user.username,
+              role: data.user.role || 'user'
+            };
+            applyRoleUI();
             document.getElementById('loginView').classList.add('hidden');
             document.getElementById('appView').classList.remove('hidden');
             await loadMasterOptions();
@@ -943,13 +1057,13 @@
         <tr>
           <th class="px-4 py-3 font-semibold">#</th>
           ${mod.columns.map(c => `<th class="px-4 py-3 font-semibold whitespace-nowrap">${c.label}</th>`).join('')}
-          <th class="px-4 py-3 font-semibold text-right">Aksi</th>
+          ${currentUser.role === 'admin' ? '<th class="px-4 py-3 font-semibold text-right">Aksi</th>' : ''}
         </tr>
       `;
 
       const tbody = document.getElementById('tableBody');
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="${mod.columns.length + 2}" class="px-4 py-10 text-center text-gray-400">Belum ada data. Klik tombol <b>Input Data</b> untuk menambahkan.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${mod.columns.length + 2}" class="px-4 py-10 text-center text-gray-400">Belum ada data.</td></tr>`;
       } else {
         tbody.innerHTML = rows.map((r, i) => `
           <tr class="hover:bg-white/5 transition">
@@ -963,11 +1077,12 @@
               }
               return `<td class="px-4 py-3 text-gray-100 whitespace-nowrap">${val}</td>`;
             }).join('')}
+            ${currentUser.role === 'admin' ? `
             <td class="px-4 py-3 text-right">
               <button onclick="deleteRecord(${r.id})" class="p-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/35 text-rose-300 transition" title="Hapus">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
-            </td>
+            </td>` : ''}
           </tr>
         `).join('');
       }
@@ -1124,6 +1239,155 @@
       renderFormFields();
       lucide.createIcons();
       showToast(`"${val}" berhasil ditambahkan`);
+    }
+
+    // ============================================================
+    // ADMIN: KELOLA USER
+    // ============================================================
+    async function openAdminDrawer() {
+      if (currentUser.role !== 'admin') {
+        showToast('Akses ditolak', 'error');
+        return;
+      }
+      document.getElementById('adminDrawer').classList.remove('hidden');
+      if (!IS_PREVIEW) {
+        try {
+          const res = await fetch(`${API_URL}/users`, { credentials: 'include' });
+          const json = await res.json();
+          if (json.success) usersList = json.data || [];
+        } catch {}
+      }
+      renderUsersTable();
+    }
+
+    function closeAdminDrawer() {
+      document.getElementById('adminDrawer').classList.add('hidden');
+    }
+
+    function renderUsersTable() {
+      const badgeMap = {
+        admin: 'bg-[#E2C275]/20 text-[#F3E1A9] border-[#E2C275]/40',
+        operator: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+        user: 'bg-sky-500/20 text-sky-300 border-sky-400/40'
+      };
+      document.getElementById('adminUsersBody').innerHTML = usersList.map((u, i) => `
+        <tr class="hover:bg-white/5 transition">
+          <td class="px-4 py-3 text-gray-400 text-xs">${i + 1}</td>
+          <td class="px-4 py-3 text-white font-medium">${u.username}</td>
+          <td class="px-4 py-3 text-gray-200">${u.nama_lengkap}</td>
+          <td class="px-4 py-3">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase border ${badgeMap[u.role] || badgeMap.user}">${u.role}</span>
+          </td>
+          <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
+            <button onclick="openUserModal(${u.id})" class="p-2 rounded-lg bg-white/10 hover:bg-white/25 text-[#F3E1A9] transition" title="Edit">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button onclick="deleteUser(${u.id})" class="p-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/35 text-rose-300 transition" title="Hapus">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function openUserModal(id = null) {
+      document.getElementById('editUserId').value = id || '';
+      const passInput = document.getElementById('formPassword');
+      if (id) {
+        const u = usersList.find(x => x.id === id);
+        if (!u) return;
+        document.getElementById('userModalTitle').textContent = 'Edit User';
+        document.getElementById('formUsername').value = u.username;
+        document.getElementById('formUsername').disabled = true;
+        document.getElementById('formNamaLengkap').value = u.nama_lengkap;
+        document.getElementById('formRole').value = u.role;
+        passInput.value = '';
+        passInput.required = false;
+        document.getElementById('passHint').textContent = '(kosongkan jika tidak diubah)';
+      } else {
+        document.getElementById('userModalTitle').textContent = 'Tambah User Baru';
+        document.getElementById('formUsername').value = '';
+        document.getElementById('formUsername').disabled = false;
+        document.getElementById('formNamaLengkap').value = '';
+        document.getElementById('formRole').value = 'operator';
+        passInput.value = '';
+        passInput.required = true;
+        document.getElementById('passHint').textContent = '';
+      }
+      document.getElementById('userModal').classList.remove('hidden');
+    }
+
+    function closeUserModal() {
+      document.getElementById('userModal').classList.add('hidden');
+    }
+
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('editUserId').value;
+      const payload = {
+        username: document.getElementById('formUsername').value.trim(),
+        nama_lengkap: document.getElementById('formNamaLengkap').value.trim(),
+        password: document.getElementById('formPassword').value,
+        role: document.getElementById('formRole').value
+      };
+
+      if (IS_PREVIEW) {
+        if (id) {
+          const idx = usersList.findIndex(u => u.id === Number(id));
+          if (idx >= 0) usersList[idx] = { ...usersList[idx], nama_lengkap: payload.nama_lengkap, role: payload.role };
+        } else {
+          usersList.push({ id: Date.now(), username: payload.username, nama_lengkap: payload.nama_lengkap, role: payload.role });
+        }
+        closeUserModal();
+        renderUsersTable();
+        showToast(id ? 'User diperbarui (Preview)' : 'User ditambahkan (Preview)');
+        return;
+      }
+
+      try {
+        const res = await fetch(id ? `${API_URL}/users/${id}` : `${API_URL}/users`, {
+          method: id ? 'PUT' : 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showToast(data.error || 'Gagal menyimpan user', 'error');
+          return;
+        }
+        closeUserModal();
+        openAdminDrawer();
+        showToast(id ? 'User berhasil diperbarui' : 'User baru berhasil ditambahkan');
+      } catch {
+        showToast('Gagal menghubungi server', 'error');
+      }
+    });
+
+    async function deleteUser(id) {
+      if (id === currentUser.id) {
+        showToast('Tidak dapat menghapus akun sendiri', 'error');
+        return;
+      }
+      if (IS_PREVIEW) {
+        usersList = usersList.filter(u => u.id !== id);
+        renderUsersTable();
+        showToast('User dihapus (Preview)');
+        return;
+      }
+      try {
+        const res = await fetch(`${API_URL}/users/${id}`, { method: 'DELETE', credentials: 'include' });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showToast(data.error || 'Gagal menghapus user', 'error');
+          return;
+        }
+        openAdminDrawer();
+        showToast('User berhasil dihapus');
+      } catch {
+        showToast('Gagal menghubungi server', 'error');
+      }
     }
   </script>
 </body>
