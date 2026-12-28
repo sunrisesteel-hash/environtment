@@ -697,6 +697,36 @@
       MAIN_MENUS[activeSlideIndex].action();
     }
 
+    // Dukungan geser dengan tangan (Touch Swipe) di HP untuk Carousel Menu Utama
+    (function initCarouselSwipe() {
+      const stage = document.getElementById('carouselStage');
+      if (!stage) return;
+      let touchStartX = 0;
+      let touchEndX = 0;
+      let isSwiping = false;
+
+      stage.style.touchAction = 'pan-y';
+
+      stage.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+        isSwiping = true;
+      }, { passive: true });
+
+      stage.addEventListener('touchend', (e) => {
+        if (!isSwiping) return;
+        touchEndX = e.changedTouches[0].screenX;
+        isSwiping = false;
+        const diff = touchStartX - touchEndX;
+        if (Math.abs(diff) > 40) {
+          if (diff > 0) {
+            slideCarousel(1);  // Geser kiri -> menu berikutnya
+          } else {
+            slideCarousel(-1); // Geser kanan -> menu sebelumnya
+          }
+        }
+      }, { passive: true });
+    })();
+
     function renderWaterCards() {
       const grid = document.getElementById('waterCardsGrid');
       grid.innerHTML = WATER_SUBMENUS.map(m => `
