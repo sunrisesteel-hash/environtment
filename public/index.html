@@ -13,7 +13,7 @@
   <!-- Fonts: Playfair Display (Hero Serif) + Plus Jakarta Sans (UI) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -26,7 +26,7 @@
     }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--obsidian);
+      background-color: #0B0908;
       color: #ffffff;
       overflow-x: hidden;
     }
@@ -34,459 +34,324 @@
       font-family: 'Playfair Display', serif;
     }
     .gold-btn {
-      background: linear-gradient(135deg, #F3E1A9 0%, #E2C275 45%, #C59B43 100%);
-      color: #14110F;
-      box-shadow: 0 8px 25px rgba(226, 194, 117, 0.25);
+      background: linear-gradient(135deg, #E2C275 0%, #C59B43 100%);
+      color: #111827;
+      box-shadow: 0 8px 20px rgba(226, 194, 117, 0.25);
     }
     .gold-btn:hover {
       filter: brightness(1.06);
       transform: translateY(-1px);
     }
     .glass-panel {
-      background: rgba(20, 16, 14, 0.62);
+      background: rgba(20, 16, 14, 0.85);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.22);
     }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, box-shadow 0.45s ease;
+    .carousel-card {
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* 3D Perspective Carousel */
-    .carousel-stage {
-      perspective: 1200px;
-    }
-    .carousel-card-active {
-      transform: translate3d(0, 0, 0) scale(1) rotateY(0deg);
-      opacity: 1;
-      z-index: 30;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(243, 225, 169, 0.65);
-    }
-    .carousel-card-left-1 {
-      transform: translate3d(-62%, 0, -140px) scale(0.84) rotateY(18deg);
-      opacity: 0.72;
-      z-index: 20;
-    }
-    .carousel-card-right-1 {
-      transform: translate3d(62%, 0, -140px) scale(0.84) rotateY(-18deg);
-      opacity: 0.72;
-      z-index: 20;
-    }
-    .carousel-card-left-2 {
-      transform: translate3d(-112%, 0, -260px) scale(0.7) rotateY(28deg);
-      opacity: 0.38;
-      z-index: 10;
-    }
-    .carousel-card-right-2 {
-      transform: translate3d(112%, 0, -260px) scale(0.7) rotateY(-28deg);
-      opacity: 0.38;
-      z-index: 10;
-    }
-    .carousel-card-hidden {
-      transform: translate3d(0, 0, -400px) scale(0.5);
-      opacity: 0;
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    @media (max-width: 767px) {
-      .carousel-card-left-1 { transform: translate3d(-48%, 0, -110px) scale(0.8); opacity: 0.55; }
-      .carousel-card-right-1 { transform: translate3d(48%, 0, -110px) scale(0.8); opacity: 0.55; }
-      .carousel-card-left-2, .carousel-card-right-2 { opacity: 0; pointer-events: none; }
-    }
   </style>
 </head>
 <body class="min-h-screen w-full relative bg-[#0B0908]">
 
-  <!-- Ambient Fullscreen Background -->
-  <div class="fixed inset-0 z-0 pointer-events-none">
-    <div class="w-full h-full bg-cover bg-center"
-         style="background-image: linear-gradient(120deg, rgba(11,9,8,0.92) 0%, rgba(16,13,11,0.68) 45%, rgba(11,9,8,0.88) 100%), radial-gradient(circle at 75% 35%, rgba(226,194,117,0.18), transparent 55%), radial-gradient(circle at 20% 70%, rgba(34,197,94,0.10), transparent 45%);">
-    </div>
-  </div>
-
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-4 right-4 z-[100] hidden px-4 py-3 rounded-xl glass-panel border-[#E2C275]/50 text-sm shadow-2xl flex items-center gap-2"></div>
+  <div id="toast" class="fixed top-4 right-4 z-[100] hidden px-4 py-3 rounded-xl bg-emerald-600 text-white text-sm font-medium shadow-2xl border border-white/20"></div>
 
-  <!-- ======================================================
-       VIEW 1: HALAMAN LOGIN
-  ====================================================== -->
-  <section id="loginView" class="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 py-8">
-    <div class="w-full max-w-md glass-panel rounded-3xl p-7 sm:p-9 shadow-2xl">
-      <div class="flex flex-col items-center text-center mb-7">
-        <div class="w-20 h-20 rounded-full bg-white text-[#0B0908] flex flex-col items-center justify-center border-2 border-[#E2C275] shadow-lg mb-4">
-          <i data-lucide="leaf" class="w-8 h-8 text-emerald-700"></i>
-          <span class="text-[10px] font-bold tracking-wider">HSE</span>
+  <!-- ============================================================ -->
+  <!-- 1. HALAMAN LOGIN (TATA LETAK VOYGER - SPLIT CARD PUTIH)       -->
+  <!-- ============================================================ -->
+  <section id="loginView" class="min-h-screen w-full relative flex items-center justify-center p-4 sm:p-8 overflow-hidden">
+    <!-- Latar Belakang Alam Hijau Blur -->
+    <div class="absolute inset-0 bg-cover bg-center scale-105" style="background-image: url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1800&q=80');"></div>
+    <div class="absolute inset-0 bg-black/45 backdrop-blur-sm"></div>
+
+    <!-- Kartu Login Utama (Split White Card ala Voyger) -->
+    <div class="relative z-10 w-full max-w-5xl bg-white text-gray-900 rounded-[32px] p-3 sm:p-4 shadow-2xl grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch overflow-hidden">
+
+      <!-- Sisi Kiri: Form Login Bersih -->
+      <div class="md:col-span-5 flex flex-col justify-center px-5 py-8 sm:px-8 sm:py-10">
+        <!-- Brand Logo -->
+        <div class="text-center mb-5">
+          <span class="inline-flex items-center gap-2 text-[#2F5242] font-extrabold text-lg tracking-tight">
+            <i data-lucide="leaf" class="w-5 h-5"></i>
+            HSE Environment
+          </span>
         </div>
-        <h1 class="font-serif-hero text-3xl font-bold tracking-wide text-white">HSE ENVIRONMENT</h1>
-        <p class="text-xs sm:text-sm text-gray-300 mt-1">Monitoring Produksi, Water, LB3 &amp; Energy</p>
+
+        <!-- Heading -->
+        <div class="text-center mb-7">
+          <h1 class="text-3xl sm:text-[34px] font-extrabold leading-tight text-gray-900 tracking-tight">
+            Start your<br />green monitoring
+          </h1>
+          <p class="text-xs text-gray-400 mt-2">Produksi, Water, LB3, Energy & Emission</p>
+        </div>
+
+        <!-- Form -->
+        <form id="loginForm" class="space-y-3.5 max-w-xs mx-auto w-full">
+          <div>
+            <input
+              id="loginUsername"
+              type="text"
+              placeholder="Username"
+              required
+              autocomplete="username"
+              value="admin"
+              class="w-full h-12 px-5 rounded-full bg-[#F1F3F2] text-gray-900 text-sm placeholder-gray-500 border border-transparent focus:outline-none focus:border-[#345646] focus:bg-white transition"
+            />
+          </div>
+
+          <div class="relative">
+            <input
+              id="loginPassword"
+              type="password"
+              placeholder="Password"
+              required
+              autocomplete="current-password"
+              value="admin123"
+              class="w-full h-12 pl-5 pr-12 rounded-full bg-[#F1F3F2] text-gray-900 text-sm placeholder-gray-500 border border-transparent focus:outline-none focus:border-[#345646] focus:bg-white transition"
+            />
+            <button
+              type="button"
+              id="togglePwdBtn"
+              class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-800"
+              aria-label="Tampilkan password"
+            >
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full h-12 mt-2 rounded-full bg-[#345646] hover:bg-[#284437] text-white font-semibold text-sm shadow-lg shadow-[#345646]/25 transition active:scale-[0.98]"
+          >
+            Masuk
+          </button>
+        </form>
+
+        <p class="text-center text-[11px] text-gray-400 mt-6">
+          Mode Preview: <strong class="text-gray-600">admin</strong> / <strong class="text-gray-600">operator1</strong> / <strong class="text-gray-600">viewer1</strong>
+        </p>
       </div>
 
-      <form id="loginForm" class="space-y-4">
-        <div>
-          <label class="block text-xs font-medium text-gray-300 uppercase tracking-wider mb-1.5">Username</label>
-          <input id="loginUsername" type="text" required placeholder="Masukkan username"
-                 value="admin"
-                 class="w-full h-11 px-4 rounded-xl bg-black/40 border border-white/25 text-white placeholder-gray-400 focus:outline-none focus:border-[#E2C275]" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-300 uppercase tracking-wider mb-1.5">Password</label>
-          <input id="loginPassword" type="password" required placeholder="Masukkan password"
-                 value="admin123"
-                 class="w-full h-11 px-4 rounded-xl bg-black/40 border border-white/25 text-white placeholder-gray-400 focus:outline-none focus:border-[#E2C275]" />
-        </div>
-        <button type="submit" id="loginBtn"
-                class="w-full h-12 rounded-full gold-btn font-semibold text-sm tracking-wider uppercase flex items-center justify-center gap-2 transition">
-          <span>Masuk ke Aplikasi</span>
-          <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </button>
-      </form>
+      <!-- Sisi Kanan: Foto Visual + Floating Glass Callout Badges -->
+      <div class="md:col-span-7 relative min-h-[280px] sm:min-h-[460px] rounded-[24px] overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1400&q=80"
+          alt="HSE Environment Landscape"
+          class="w-full h-full object-cover"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-black/20"></div>
 
-      <p class="text-[11px] text-center text-gray-400 mt-5">
-        <span id="previewBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-[#F3E1A9]">
-          Mode Preview Aktif (admin / admin123)
-        </span>
-      </p>
+        <!-- Floating Badge 1 (Kiri Atas) -->
+        <div class="hidden sm:flex items-center gap-3 px-4 py-2.5 rounded-full bg-white/25 backdrop-blur-md border border-white/40 text-white shadow-xl absolute top-[26%] left-[8%]">
+          <div class="w-8 h-8 rounded-full bg-white/25 flex items-center justify-center">
+            <i data-lucide="droplets" class="w-4 h-4"></i>
+          </div>
+          <div class="leading-tight">
+            <div class="text-[11px] text-white/80">Water Control</div>
+            <div class="text-xs font-bold">Clean • Waste • Recycle</div>
+          </div>
+        </div>
+
+        <!-- Floating Badge 2 (Kanan Tengah) -->
+        <div class="hidden sm:block px-4 py-3 rounded-2xl bg-white/25 backdrop-blur-md border border-white/40 text-white shadow-xl absolute top-[44%] right-[7%] max-w-[170px]">
+          <div class="text-sm font-bold">Energy & Emission</div>
+          <div class="text-[11px] text-white/85 mt-0.5 leading-snug">Pantau konsumsi GJ & kualitas udara secara real-time</div>
+        </div>
+
+        <!-- Floating Pill (Bawah Tengah) -->
+        <div class="px-5 py-2 rounded-full bg-white text-gray-900 text-xs font-bold shadow-lg absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap">
+          Produksi • LB3 • Environment
+        </div>
+      </div>
+
     </div>
   </section>
 
-  <!-- ======================================================
-       VIEW 2: MAIN APP (HERO + 3D CAROUSEL MENU HUB)
-  ====================================================== -->
-  <div id="appView" class="hidden relative z-10 min-h-screen w-full flex flex-col justify-between">
+  <!-- ============================================================ -->
+  <!-- 2. HALAMAN UTAMA (DARK GLASSMORPHISM - TIDAK BERUBAH)         -->
+  <!-- ============================================================ -->
+  <section id="appView" class="hidden min-h-screen w-full relative flex flex-col justify-between">
+    <!-- Background -->
+    <div class="fixed inset-0 -z-10 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1800&q=80');"></div>
+    <div class="fixed inset-0 -z-10 bg-gradient-to-br from-black/85 via-[#120E0B]/80 to-black/90 backdrop-blur-sm"></div>
 
-    <!-- TOP NAVIGATION BAR -->
-    <header class="w-full px-4 sm:px-8 pt-4 pb-2 flex flex-wrap items-center justify-between gap-4">
-      <!-- Logo Bulat Kiri -->
-      <div class="flex items-center gap-3">
-        <button onclick="closeDataDrawer()" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white text-[#0B0908] flex flex-col items-center justify-center border-2 border-[#E2C275] shadow-lg shrink-0">
+    <!-- Top Header -->
+    <header class="w-full px-4 sm:px-8 py-4 flex items-center justify-between gap-4 border-b border-white/10 bg-black/30 backdrop-blur-md sticky top-0 z-30">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="showMainMenu()">
+        <div class="w-10 h-10 rounded-full bg-white border-2 border-[#E2C275] flex items-center justify-center shrink-0">
           <i data-lucide="leaf" class="w-5 h-5 text-emerald-700"></i>
-          <span class="text-[8px] font-extrabold tracking-widest">HSE</span>
+        </div>
+        <div class="leading-tight">
+          <div class="text-sm font-bold text-white tracking-wide">HSE Environment</div>
+          <div id="userBadge" class="text-[11px] text-[#E2C275] uppercase tracking-wider">admin</div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-2 sm:gap-4">
+        <button onclick="showMainMenu()" class="hidden sm:inline-flex items-center gap-1.5 text-xs text-gray-200 hover:text-[#E2C275] transition">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i> Menu
         </button>
-        <div class="hidden sm:block">
-          <div class="text-xs font-semibold tracking-widest text-[#E2C275] uppercase">Environment</div>
-          <div id="userDisplay" class="text-xs text-gray-300">Administrator</div>
-        </div>
-      </div>
-
-      <!-- Menu Ikon Kanan Atas (seperti referensi) -->
-      <div class="flex flex-col items-end gap-2.5 flex-1 min-w-[220px]">
-        <nav class="flex items-center gap-3 sm:gap-5 overflow-x-auto no-scrollbar max-w-full pb-1">
-          <button onclick="openModule('produksi')" class="flex flex-col items-center gap-1 text-gray-200 hover:text-[#E2C275] transition shrink-0">
-            <i data-lucide="factory" class="w-5 h-5"></i>
-            <span class="text-[10px] tracking-wider uppercase">Produksi</span>
-          </button>
-          <button onclick="openWaterHub()" class="flex flex-col items-center gap-1 text-gray-200 hover:text-[#E2C275] transition shrink-0">
-            <i data-lucide="droplets" class="w-5 h-5"></i>
-            <span class="text-[10px] tracking-wider uppercase">Water</span>
-          </button>
-          <button onclick="openModule('lb3')" class="flex flex-col items-center gap-1 text-gray-200 hover:text-[#E2C275] transition shrink-0">
-            <i data-lucide="biohazard" class="w-5 h-5"></i>
-            <span class="text-[10px] tracking-wider uppercase">LB3</span>
-          </button>
-          <button onclick="openModule('energy')" class="flex flex-col items-center gap-1 text-gray-200 hover:text-[#E2C275] transition shrink-0">
-            <i data-lucide="zap" class="w-5 h-5"></i>
-            <span class="text-[10px] tracking-wider uppercase">Energy</span>
-          </button>
-          <button onclick="openModule('emission')" class="flex flex-col items-center gap-1 text-gray-200 hover:text-[#E2C275] transition shrink-0">
-            <i data-lucide="cloud" class="w-5 h-5"></i>
-            <span class="text-[10px] tracking-wider uppercase">Emission</span>
-          </button>
-          <button id="navAdminBtn" onclick="openAdminDrawer()" class="hidden flex flex-col items-center gap-1 text-[#F3E1A9] hover:text-white transition shrink-0">
-            <i data-lucide="shield" class="w-5 h-5"></i>
-            <span class="text-[10px] tracking-wider uppercase">Admin</span>
-          </button>
-          <div class="h-6 w-px bg-white/20"></div>
-          <button onclick="handleLogout()" class="flex flex-col items-center gap-1 text-rose-300 hover:text-rose-200 transition shrink-0">
-            <i data-lucide="log-out" class="w-5 h-5"></i>
-            <span class="text-[10px] tracking-wider uppercase">Logout</span>
-          </button>
-        </nav>
-
-        <!-- Search Bar Kapsul -->
-        <div class="relative w-full max-w-xs">
-          <i data-lucide="search" class="w-4 h-4 text-gray-300 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-          <input id="globalSearch" type="text" placeholder="Cari menu atau data..."
-                 oninput="handleGlobalSearch(this.value)"
-                 class="w-full h-9 pl-10 pr-4 rounded-full bg-black/35 border border-white/25 text-xs text-white placeholder-gray-300 focus:outline-none focus:border-[#E2C275] backdrop-blur-md" />
-        </div>
-      </div>
+        <button id="btnAdminNav" onclick="openAdminModal()" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#E2C275]/50 text-[#E2C275] hover:bg-[#E2C275]/15 text-xs font-semibold transition">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i> Admin
+        </button>
+        <button onclick="logout()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-rose-600/80 border border-white/20 text-white text-xs transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Keluar</span>
+        </button>
+      </nav>
     </header>
 
-    <!-- MAIN HERO & 3D CAROUSEL HUB -->
-    <main id="carouselHub" class="flex-1 w-full px-4 sm:px-8 py-4 flex flex-col lg:flex-row items-center justify-between gap-8">
-      <!-- Kolom Kiri: Hero Typography -->
-      <div class="w-full lg:w-[34%] text-center lg:text-left space-y-4">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] tracking-widest uppercase text-[#F3E1A9]">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          Monitoring Sistem
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
+      <!-- VIEW A: MENU UTAMA (3D CAROUSEL SLIDER + FLOATING BOTTOM DOCK) -->
+      <div id="mainMenuView" class="flex flex-col justify-between min-h-[calc(100vh-170px)] space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto">
+          <!-- Kolom Kiri: Hero Panel -->
+          <div class="lg:col-span-4 space-y-4">
+            <p class="text-xs uppercase tracking-[0.25em] text-[#E2C275]">Dashboard Monitoring</p>
+            <h2 class="font-serif-hero text-4xl sm:text-5xl font-bold text-white leading-tight">
+              HSE<br />ENVIRONMENT
+            </h2>
+            <p class="text-sm text-gray-300 leading-relaxed max-w-sm">
+              Pantau data Produksi, Water, LB3, Energy, dan Emission dengan tampilan terintegrasi dan elegan.
+            </p>
+            <button onclick="openActiveCarouselMenu()" class="gold-btn h-11 px-6 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2 transition">
+              Buka Menu <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Kolom Kanan: 3D Carousel Slider Cards -->
+          <div class="lg:col-span-8 relative">
+            <div id="carouselStage" class="relative h-[340px] sm:h-[380px] flex items-center justify-center overflow-hidden"></div>
+          </div>
         </div>
-        <h2 class="font-serif-hero text-4xl sm:text-5xl xl:text-6xl font-bold leading-tight tracking-wide text-white">
-          PROTECT <br class="hidden lg:block" />
-          THE EARTH <br class="hidden lg:block" />
-          <span class="text-[#E2C275]">YOUR WAY</span>
-        </h2>
-        <div class="w-12 h-0.5 bg-[#E2C275] mx-auto lg:mx-0"></div>
-        <p class="text-sm text-gray-300 max-w-md mx-auto lg:mx-0 leading-relaxed">
-          Kelola data Produksi, Water, LB3, Energy, dan Emission dalam satu portal terpadu.
-        </p>
-        <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-3">
-          <button onclick="openActiveCarouselModule()"
-                  class="px-7 h-12 rounded-full gold-btn text-xs sm:text-sm font-bold tracking-wider uppercase inline-flex items-center gap-2 transition">
-            <span id="heroCtaText">Buka Menu Produksi</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
+
+        <!-- Floating Bottom Dock Selector -->
+        <div class="flex justify-center pt-2">
+          <div class="inline-flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-full bg-black/45 backdrop-blur-xl border border-white/20 shadow-2xl">
+            <button onclick="slideCarousel(-1)" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition" aria-label="Sebelumnya">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <div id="carouselDock" class="flex items-center gap-2 sm:gap-3"></div>
+            <button onclick="slideCarousel(1)" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center text-white transition" aria-label="Berikutnya">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Kolom Kanan: 3D Stacked Carousel Cards -->
-      <div class="w-full lg:w-[66%] flex flex-col items-center">
-        <div class="carousel-stage relative w-full h-[340px] sm:h-[390px] flex items-center justify-center overflow-hidden">
-          <div id="carouselCards" class="relative w-full h-full flex items-center justify-center"></div>
+      <!-- VIEW B: SUB MENU WATER HUB -->
+      <div id="waterHubView" class="hidden space-y-6">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <button onclick="showMainMenu()" class="inline-flex items-center gap-1.5 text-xs text-[#E2C275] hover:underline mb-2">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Kembali ke Menu Utama
+            </button>
+            <h2 class="font-serif-hero text-2xl sm:text-4xl font-bold text-white">HSE Environment / Water</h2>
+          </div>
+        </div>
+        <div id="waterCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- VIEW C: PANEL TABEL DATA MODUL -->
+      <div id="moduleTableView" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <button id="btnBackFromTable" onclick="showMainMenu()" class="inline-flex items-center gap-1.5 text-xs text-[#E2C275] hover:underline mb-1.5">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Kembali
+            </button>
+            <h2 id="moduleTitle" class="font-serif-hero text-2xl sm:text-3xl font-bold text-white">Produksi</h2>
+          </div>
+
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <input id="searchInput" type="text" placeholder="Cari data..." oninput="renderTable()" class="h-10 px-4 rounded-full bg-white/10 border border-white/25 text-white text-sm placeholder-gray-400 focus:outline-none focus:border-[#E2C275]" />
+            <button id="btnInputData" onclick="openInputModal()" class="gold-btn h-10 px-5 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Input Data
+            </button>
+          </div>
         </div>
 
-        <!-- Bottom Floating Dock Selector -->
-        <div class="mt-4 px-3 sm:px-5 py-2 rounded-full glass-panel flex items-center gap-2 sm:gap-3 max-w-full overflow-x-auto no-scrollbar">
-          <button onclick="shiftCarousel(-1)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center shrink-0 transition" aria-label="Sebelumnya">
-            <i data-lucide="chevron-left" class="w-4 h-4"></i>
-          </button>
-          <div id="dockDots" class="flex items-center gap-2 sm:gap-3"></div>
-          <button onclick="shiftCarousel(1)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center shrink-0 transition" aria-label="Berikutnya">
-            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-          </button>
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead id="tableHead" class="bg-white/5 text-[#E2C275] text-xs uppercase tracking-wider"></thead>
+              <tbody id="tableBody" class="divide-y divide-white/10 text-sm text-gray-100"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </main>
 
-    <!-- FOOTER BAR -->
-    <footer class="w-full px-4 sm:px-8 py-3 bg-black/75 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-300">
-      <div class="flex items-center gap-4 flex-wrap">
-        <span class="inline-flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#E2C275]"></i> HSE Environment Portal</span>
-        <span class="hidden sm:inline text-white/25">|</span>
-        <span class="inline-flex items-center gap-1.5"><i data-lucide="database" class="w-3.5 h-3.5 text-[#E2C275]"></i> Cloudflare Workers + TiDB Cloud</span>
-      </div>
-      <div class="text-gray-400">Bebas API Key di Client &bull; HttpOnly Auth</div>
+    <!-- Footer -->
+    <footer class="w-full px-4 sm:px-8 py-3 border-t border-white/10 bg-black/40 text-center text-[11px] text-gray-400">
+      HSE Environment Management System • Cloudflare Workers + TiDB Cloud + Google Drive
     </footer>
-  </div>
+  </section>
 
-  <!-- ======================================================
-       PANEL / DRAWER SUB-MENU WATER (HSE Environment / Water)
-  ====================================================== -->
-  <div id="waterHubDrawer" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6">
-    <div class="w-full max-w-4xl glass-panel rounded-3xl overflow-hidden shadow-2xl border border-white/30">
-      <div class="px-5 sm:px-7 py-4 border-b border-white/15 flex items-center justify-between bg-black/35">
-        <div class="flex items-center gap-3">
-          <button onclick="closeWaterHub()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          </button>
-          <div>
-            <div class="text-xs font-medium text-gray-300">
-              <button onclick="closeWaterHub()" class="text-[#E2C275] hover:underline">HSE Environment</button>
-              <span class="mx-1.5 text-white/40">/</span>
-              <span class="text-white font-semibold">Water</span>
-            </div>
-            <p class="text-[11px] text-gray-400">Pilih sub menu pengelolaan air</p>
-          </div>
-        </div>
-        <button onclick="closeWaterHub()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500/30 flex items-center justify-center transition">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+  <!-- MODAL INPUT DATA -->
+  <div id="inputModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-panel w-full max-w-lg rounded-3xl p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-5">
+        <h3 id="inputModalTitle" class="text-lg font-bold text-white">Input Data</h3>
+        <button onclick="closeInputModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-
-      <div id="waterSubMenuGrid" class="p-5 sm:p-7 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5"></div>
+      <form id="dynamicForm" class="space-y-4"></form>
     </div>
   </div>
 
-  <!-- ======================================================
-       PANEL / DRAWER DATA TABEL MODUL (GLASS OVERLAY)
-  ====================================================== -->
-  <div id="dataDrawer" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-2 sm:p-5">
-    <div class="w-full max-w-6xl max-h-[94vh] glass-panel rounded-2xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl border border-white/30">
-      <!-- Drawer Header -->
-      <div class="px-4 sm:px-6 py-4 border-b border-white/15 flex flex-wrap items-center justify-between gap-3 bg-black/30">
-        <div class="flex items-center gap-3">
-          <button onclick="closeDataDrawer()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          </button>
-          <div>
-            <h3 id="drawerTitle" class="text-lg sm:text-xl font-bold text-white">Produksi</h3>
-            <p id="drawerSubtitle" class="text-xs text-gray-300">Data monitoring harian</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btnInputData" onclick="openInputModal()" class="h-10 px-4 sm:px-5 rounded-full gold-btn text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 transition">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Input Data</span>
-          </button>
-          <button onclick="closeDataDrawer()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500/30 flex items-center justify-center transition">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
+  <!-- MODAL TAMBAH MASTER (Nama_Mesin / Kategori) -->
+  <div id="masterModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-panel w-full max-w-sm rounded-3xl p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="masterModalTitle" class="text-base font-bold text-white">Tambah Pilihan Baru</h3>
+        <button onclick="closeMasterModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-
-      <!-- Sub-menu Water Tabs (Hanya tampil jika di modul Water) -->
-      <div id="waterSubTabs" class="hidden px-4 sm:px-6 py-2.5 border-b border-white/10 bg-black/20 flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <button onclick="openModule('water_clean')" data-tab="water_clean" class="water-tab px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition">Clean Water</button>
-        <button onclick="openModule('water_waste')" data-tab="water_waste" class="water-tab px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition">Waste Water</button>
-        <button onclick="openModule('water_recycle')" data-tab="water_recycle" class="water-tab px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition">Recycle Water</button>
-      </div>
-
-      <!-- Filter & Summary Strip -->
-      <div class="px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-white/10">
-        <div class="relative w-full sm:w-72">
-          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input id="tableSearch" type="text" placeholder="Filter data tabel..." oninput="renderTable()"
-                 class="w-full h-9 pl-9 pr-3 rounded-xl bg-black/40 border border-white/20 text-xs text-white placeholder-gray-400 focus:outline-none focus:border-[#E2C275]" />
-        </div>
-        <div id="tableCountBadge" class="text-xs text-[#F3E1A9] bg-white/10 px-3 py-1.5 rounded-full border border-white/15">
-          0 Data
-        </div>
-      </div>
-
-      <!-- Responsive Table Wrapper -->
-      <div class="flex-1 overflow-auto p-4 sm:p-6">
-        <div class="w-full overflow-x-auto rounded-2xl border border-white/15 bg-black/25">
-          <table class="w-full text-left border-collapse">
-            <thead id="tableHead" class="bg-white/10 text-[11px] uppercase tracking-wider text-[#F3E1A9] border-b border-white/15"></thead>
-            <tbody id="tableBody" class="divide-y divide-white/10 text-sm"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================
-       MODAL INPUT DATA
-  ====================================================== -->
-  <div id="inputModal" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-lg glass-panel rounded-3xl overflow-hidden shadow-2xl border border-white/30">
-      <div class="px-6 py-4 border-b border-white/15 flex items-center justify-between bg-black/30">
-        <h4 id="inputModalTitle" class="text-base sm:text-lg font-bold text-white">Input Data</h4>
-        <button onclick="closeInputModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <form id="dataForm" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-        <div id="dynamicFormFields" class="space-y-4"></div>
-        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-white/15">
-          <button type="button" onclick="closeInputModal()" class="h-10 px-5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-gray-200 transition">
-            Batal
-          </button>
-          <button type="submit" class="h-10 px-6 rounded-full gold-btn text-xs font-bold tracking-wider uppercase transition">
-            Simpan Data
-          </button>
-        </div>
+      <form id="masterForm" class="space-y-4">
+        <input id="masterNewValue" type="text" required placeholder="Masukkan nama baru..." class="w-full h-11 px-4 rounded-xl bg-white/10 border border-white/25 text-white text-sm placeholder-gray-400 focus:outline-none focus:border-[#E2C275]" />
+        <button type="submit" class="gold-btn w-full h-11 rounded-full text-xs font-bold uppercase tracking-wider">Simpan</button>
       </form>
     </div>
   </div>
 
-  <!-- ======================================================
-       MODAL TAMBAH MASTER (NAMA_MESIN / KATEGORI)
-  ====================================================== -->
-  <div id="masterModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm glass-panel rounded-3xl p-6 shadow-2xl border border-[#E2C275]/40 space-y-4">
+  <!-- MODAL ADMIN (KELOLA USER) -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl p-6 max-h-[90vh] overflow-y-auto space-y-5">
       <div class="flex items-center justify-between">
-        <h4 id="masterModalTitle" class="text-base font-bold text-white">Tambah Pilihan Baru</h4>
-        <button onclick="closeMasterModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <div>
+          <h3 class="text-lg font-bold text-white">Kelola User & Hak Akses</h3>
+          <p class="text-xs text-gray-300">Admin: edit/tambah/hapus • Operator: input & lihat • User: lihat saja</p>
+        </div>
+        <button onclick="closeAdminModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div>
-        <input id="masterInput" type="text" placeholder="Ketik nama pilihan baru..."
-               class="w-full h-11 px-4 rounded-xl bg-black/50 border border-white/25 text-white text-sm placeholder-gray-400 focus:outline-none focus:border-[#E2C275]" />
-      </div>
-      <div class="flex items-center justify-end gap-2">
-        <button type="button" onclick="closeMasterModal()" class="h-10 px-4 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold">
-          Batal
-        </button>
-        <button type="button" onclick="saveMasterOption()" class="h-10 px-5 rounded-full gold-btn text-xs font-bold uppercase tracking-wider">
-          Tambahkan
-        </button>
-      </div>
-    </div>
-  </div>
 
-  <!-- ======================================================
-       DRAWER ADMIN: KELOLA USER
-  ====================================================== -->
-  <div id="adminDrawer" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-2 sm:p-5">
-    <div class="w-full max-w-5xl max-h-[92vh] glass-panel rounded-2xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl border border-[#E2C275]/40">
-      <div class="px-4 sm:px-6 py-4 border-b border-white/15 flex items-center justify-between bg-black/30">
-        <div class="flex items-center gap-3">
-          <button onclick="closeAdminDrawer()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center transition">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          </button>
-          <div>
-            <h3 class="text-lg sm:text-xl font-bold text-white">Admin — Kelola User</h3>
-            <p class="text-xs text-gray-300">Atur level akses: Admin (edit/tambah/hapus), Operator (input/lihat), User (lihat)</p>
-          </div>
-        </div>
-        <button onclick="openUserModal()" class="h-10 px-4 sm:px-5 rounded-full gold-btn text-xs font-bold tracking-wider uppercase inline-flex items-center gap-1.5 transition">
-          <i data-lucide="user-plus" class="w-4 h-4"></i>
-          <span>Tambah User</span>
-        </button>
-      </div>
-      <div class="flex-1 overflow-auto p-4 sm:p-6">
-        <div class="w-full overflow-x-auto rounded-2xl border border-white/15 bg-black/25">
-          <table class="w-full text-left border-collapse">
-            <thead class="bg-white/10 text-[11px] uppercase tracking-wider text-[#F3E1A9] border-b border-white/15">
-              <tr>
-                <th class="px-4 py-3">#</th>
-                <th class="px-4 py-3">Username</th>
-                <th class="px-4 py-3">Nama Lengkap</th>
-                <th class="px-4 py-3">Level / Role</th>
-                <th class="px-4 py-3 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="adminUsersBody" class="divide-y divide-white/10 text-sm"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL TAMBAH / EDIT USER -->
-  <div id="userModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md glass-panel rounded-3xl p-6 shadow-2xl border border-[#E2C275]/40 space-y-4">
-      <div class="flex items-center justify-between">
-        <h4 id="userModalTitle" class="text-base font-bold text-white">Tambah User Baru</h4>
-        <button onclick="closeUserModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <form id="userForm" class="space-y-3.5">
-        <input type="hidden" id="editUserId" />
-        <div>
-          <label class="block text-xs text-gray-300 uppercase tracking-wider mb-1">Username</label>
-          <input id="formUsername" type="text" required class="w-full h-11 px-4 rounded-xl bg-black/50 border border-white/25 text-white text-sm focus:outline-none focus:border-[#E2C275]" />
-        </div>
-        <div>
-          <label class="block text-xs text-gray-300 uppercase tracking-wider mb-1">Nama Lengkap</label>
-          <input id="formNamaLengkap" type="text" required class="w-full h-11 px-4 rounded-xl bg-black/50 border border-white/25 text-white text-sm focus:outline-none focus:border-[#E2C275]" />
-        </div>
-        <div>
-          <label class="block text-xs text-gray-300 uppercase tracking-wider mb-1">Password <span id="passHint" class="text-[10px] text-gray-400 normal-case"></span></label>
-          <input id="formPassword" type="password" class="w-full h-11 px-4 rounded-xl bg-black/50 border border-white/25 text-white text-sm focus:outline-none focus:border-[#E2C275]" />
-        </div>
-        <div>
-          <label class="block text-xs text-gray-300 uppercase tracking-wider mb-1">Level / Role</label>
-          <select id="formRole" class="w-full h-11 px-3.5 rounded-xl bg-black/50 border border-white/25 text-white text-sm focus:outline-none focus:border-[#E2C275]">
-            <option value="admin" class="bg-[#14110F]">Admin (Edit, Tambah, Hapus)</option>
-            <option value="operator" class="bg-[#14110F]">Operator (Input Data &amp; Lihat)</option>
-            <option value="user" class="bg-[#14110F]">User (Hanya Lihat)</option>
-          </select>
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button type="button" onclick="closeUserModal()" class="h-10 px-4 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold">Batal</button>
-          <button type="submit" class="h-10 px-5 rounded-full gold-btn text-xs font-bold uppercase tracking-wider">Simpan</button>
-        </div>
+      <form id="addUserForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-white/5 border border-white/10">
+        <input id="uUsername" type="text" required placeholder="Username" class="h-10 px-3 rounded-xl bg-black/40 border border-white/20 text-white text-xs" />
+        <input id="uNama" type="text" required placeholder="Nama Lengkap" class="h-10 px-3 rounded-xl bg-black/40 border border-white/20 text-white text-xs" />
+        <input id="uPassword" type="password" required placeholder="Password" class="h-10 px-3 rounded-xl bg-black/40 border border-white/20 text-white text-xs" />
+        <select id="uRole" class="h-10 px-3 rounded-xl bg-black/40 border border-white/20 text-white text-xs">
+          <option value="user" class="bg-[#161210]">User (Lihat saja)</option>
+          <option value="operator" class="bg-[#161210]">Operator (Input & Lihat)</option>
+          <option value="admin" class="bg-[#161210]">Admin (Full Akses)</option>
+        </select>
+        <button type="submit" class="sm:col-span-2 gold-btn h-10 rounded-full text-xs font-bold uppercase tracking-wider">+ Tambah User</button>
       </form>
+
+      <div class="overflow-x-auto rounded-2xl border border-white/10">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-white/5 text-[#E2C275] uppercase">
+            <tr>
+              <th class="p-3">Username</th>
+              <th class="p-3">Nama</th>
+              <th class="p-3">Role</th>
+              <th class="p-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminUsersBody" class="divide-y divide-white/10 text-gray-200"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -494,901 +359,613 @@
     // ============================================================
     // KONFIGURASI APLIKASI (BEBAS API_KEY DI CLIENT)
     // ============================================================
-    const IS_PREVIEW = false; // Ubah ke false saat deploy ke Cloudflare Workers
+    const IS_PREVIEW = false; // Ubah ke false saat sudah deploy live ke Cloudflare Workers
     const API_URL = '/api';
 
-    // Definisi Menu Utama (5 Menu sesuai gambar: Produksi, Water, LB3, Energy, Emission)
-    const MAIN_MENUS = [
-      {
-        key: 'produksi',
-        target: 'produksi',
-        label: 'Produksi',
-        group: 'Produksi',
-        subtitle: 'Log Harian Mesin CZL',
-        icon: 'settings',
-        image: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=800&q=80',
-        gradient: 'linear-gradient(160deg, #16a34a 0%, #15803d 55%, #052e16 100%)',
-        countKeys: ['produksi']
-      },
-      {
-        key: 'water',
-        target: 'water_hub',
-        label: 'Water',
-        group: 'Water',
-        subtitle: 'Clean, Waste & Recycle Water',
-        icon: 'droplets',
-        image: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=800&q=80',
-        gradient: 'linear-gradient(160deg, #0ea5e9 0%, #0d9488 55%, #064e3b 100%)',
-        countKeys: ['water_clean', 'water_waste', 'water_recycle']
-      },
-      {
-        key: 'lb3',
-        target: 'lb3',
-        label: 'LB3',
-        group: 'LB3',
-        subtitle: 'Pengelolaan Limbah B3',
-        icon: 'biohazard',
-        image: 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=800&q=80',
-        gradient: 'linear-gradient(160deg, #22c55e 0%, #166534 55%, #14532d 100%)',
-        countKeys: ['lb3']
-      },
-      {
-        key: 'energy',
-        target: 'energy',
-        label: 'Energy',
-        group: 'Energy',
-        subtitle: 'Konsumsi Energi & GJ',
-        icon: 'zap',
-        image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=800&q=80',
-        gradient: 'linear-gradient(160deg, #84cc16 0%, #15803d 55%, #052e16 100%)',
-        countKeys: ['energy']
-      },
-      {
-        key: 'emission',
-        target: 'emission',
-        label: 'Emission',
-        group: 'Emission',
-        subtitle: 'Monitoring Emisi Udara',
-        icon: 'cloud',
-        image: 'https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=800&q=80',
-        gradient: 'linear-gradient(160deg, #4ade80 0%, #166534 55%, #064e3b 100%)',
-        countKeys: ['emission']
-      }
-    ];
-
-    // Definisi 3 Sub-Menu Water (seperti gambar referensi)
-    const WATER_SUB_MENUS = [
-      {
-        key: 'water_clean',
-        label: 'Clean Water',
-        subtitle: 'Air Bersih & Sumur',
-        icon: 'droplet',
-        image: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=800&q=80',
-        gradient: 'linear-gradient(160deg, #0ea5e9 0%, #0369a1 55%, #082f49 100%)'
-      },
-      {
-        key: 'water_waste',
-        label: 'Waste Water',
-        subtitle: 'Air Limbah (Input/Output)',
-        icon: 'home',
-        image: 'https://images.unsplash.com/photo-1504893524553-b855bce32c67?auto=format&fit=crop&w=800&q=80',
-        gradient: 'linear-gradient(160deg, #10b981 0%, #0f766e 55%, #042f2e 100%)'
-      },
-      {
-        key: 'water_recycle',
-        label: 'Recycle Water',
-        subtitle: 'Daur Ulang Domestik',
-        icon: 'recycle',
-        image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=80',
-        gradient: 'linear-gradient(160deg, #22c55e 0%, #15803d 55%, #052e16 100%)'
-      }
-    ];
-
-    // Definisi Modul Tabel & Kolom (semua fungsi sebelumnya tetap utuh + Emission)
-    const MODULES = [
-      {
-        key: 'produksi',
-        label: 'Produksi',
-        group: 'Produksi',
-        subtitle: 'Log Harian Mesin CZL',
-        icon: 'factory',
-        gradient: 'linear-gradient(160deg, #1e293b 0%, #0f172a 55%, #78350f 100%)',
-        columns: [
-          { name: 'tanggal', label: 'Tanggal', type: 'date', required: true },
-          { name: 'nama_mesin', label: 'Nama_Mesin', type: 'select', masterKey: 'mesin_produksi', required: true },
-          { name: 'jumlah', label: 'Jumlah', type: 'number', step: '0.01', required: true }
-        ]
-      },
-      {
-        key: 'water_clean',
-        label: 'Clean Water',
-        group: 'Water',
-        subtitle: 'Sub Menu Water - Air Bersih',
-        icon: 'droplets',
-        gradient: 'linear-gradient(160deg, #0369a1 0%, #0c4a6e 55%, #082f49 100%)',
-        columns: [
-          { name: 'nama_sumur', label: 'Nama_Sumur', type: 'text', required: true },
-          { name: 'tanggal', label: 'Tanggal', type: 'date', required: true },
-          { name: 'jumlah', label: 'Jumlah', type: 'number', step: '0.01', required: true },
-          { name: 'harga', label: 'Harga', type: 'currency', required: true }
-        ]
-      },
-      {
-        key: 'water_waste',
-        label: 'Waste Water',
-        group: 'Water',
-        subtitle: 'Sub Menu Water - Air Limbah',
-        icon: 'flask-conical',
-        gradient: 'linear-gradient(160deg, #115e59 0%, #134e4a 55%, #042f2e 100%)',
-        columns: [
-          { name: 'tanggal', label: 'Tanggal', type: 'date', required: true },
-          { name: 'kategori', label: 'Kategori', type: 'select', masterKey: 'kategori_waste', required: true },
-          { name: 'volume_m3', label: 'Volume/m3', type: 'number', step: '0.01', required: true },
-          { name: 'ph', label: 'pH', type: 'number', step: '0.01', required: true }
-        ]
-      },
-      {
-        key: 'water_recycle',
-        label: 'Recycle Water',
-        group: 'Water',
-        subtitle: 'Sub Menu Water - Daur Ulang',
-        icon: 'recycle',
-        gradient: 'linear-gradient(160deg, #166534 0%, #14532d 55%, #052e16 100%)',
-        columns: [
-          { name: 'tanggal', label: 'Tanggal', type: 'date', required: true },
-          { name: 'kategori', label: 'Kategori', type: 'select', masterKey: 'kategori_recycle', required: true },
-          { name: 'volume_m3', label: 'Volume/m3', type: 'number', step: '0.01', required: true },
-          { name: 'harga', label: 'Harga', type: 'currency', required: true }
-        ]
-      },
-      {
-        key: 'lb3',
-        label: 'LB3',
-        group: 'LB3',
-        subtitle: 'Pengelolaan Limbah B3',
-        icon: 'biohazard',
-        gradient: 'linear-gradient(160deg, #9a3412 0%, #7c2d12 55%, #431407 100%)',
-        columns: [
-          { name: 'nama_limbah', label: 'Nama_Limbah', type: 'text', required: true },
-          { name: 'kategori', label: 'Kategori', type: 'select', masterKey: 'kategori_lb3', required: true },
-          { name: 'code', label: 'Code', type: 'text', required: true },
-          { name: 'tanggal', label: 'Tanggal', type: 'date', required: true },
-          { name: 'quantity', label: 'Quantity', type: 'number', step: '0.01', required: true },
-          { name: 'harga', label: 'Harga', type: 'currency', required: true }
-        ]
-      },
-      {
-        key: 'energy',
-        label: 'Energy',
-        group: 'Energy',
-        subtitle: 'Konsumsi Energi & GJ',
-        icon: 'zap',
-        gradient: 'linear-gradient(160deg, #a16207 0%, #713f12 55%, #1c1917 100%)',
-        columns: [
-          { name: 'nama_energy', label: 'Nama_Energy', type: 'text', required: true },
-          { name: 'tanggal', label: 'Tanggal', type: 'date', required: true },
-          { name: 'volume_m3', label: 'Volume/m3', type: 'number', step: '0.01', required: true },
-          { name: 'gj', label: 'GJ', type: 'number', step: '0.01', required: true }
-        ]
-      },
-      {
-        key: 'emission',
-        label: 'Emission',
-        group: 'Emission',
-        subtitle: 'Monitoring Emisi Udara',
-        icon: 'cloud',
-        gradient: 'linear-gradient(160deg, #16a34a 0%, #166534 55%, #052e16 100%)',
-        columns: [
-          { name: 'sumber_emisi', label: 'Sumber_Emisi', type: 'text', required: true },
-          { name: 'tanggal', label: 'Tanggal', type: 'date', required: true },
-          { name: 'parameter', label: 'Parameter', type: 'text', required: true },
-          { name: 'nilai', label: 'Nilai', type: 'number', step: '0.01', required: true }
-        ]
-      }
-    ];
-
     // State Aplikasi
-    let activeCarouselIdx = 0;
-    let activeModuleKey = 'produksi';
-    let currentMasterKey = null;
-    let currentUser = { id: 1, username: 'admin', nama_lengkap: 'Administrator HSE', role: 'admin' };
-    let usersList = [
-      { id: 1, username: 'admin', nama_lengkap: 'Administrator HSE', role: 'admin' },
-      { id: 2, username: 'operator1', nama_lengkap: 'Operator Lapangan', role: 'operator' },
-      { id: 3, username: 'viewer1', nama_lengkap: 'Staff Monitoring', role: 'user' }
-    ];
-    let masterOptions = {
+    let currentUser = null;
+    let currentModule = 'produksi';
+    let currentMasterGroup = '';
+    let editingId = null;
+    let activeSlideIndex = 1; // Default fokus pada kartu tengah
+
+    // Master Options Default
+    const masterOptions = {
       mesin_produksi: ['CZL1', 'CZL2'],
       kategori_waste: ['Waste Input', 'Waste Output'],
       kategori_recycle: ['Domestik 1', 'Domestik 2', 'Domestik 3'],
       kategori_lb3: ['B3', '3R B3', 'Third Party']
     };
-    let records = {
+
+    // Data Dummy untuk Mode Preview
+    const previewUsers = [
+      { id: 1, username: 'admin', nama_lengkap: 'Administrator HSE', role: 'admin' },
+      { id: 2, username: 'operator1', nama_lengkap: 'Budi Operator', role: 'operator' },
+      { id: 3, username: 'viewer1', nama_lengkap: 'Siti Viewer', role: 'user' }
+    ];
+
+    const previewData = {
       produksi: [
-        { id: 1, tanggal: '2026-12-26', nama_mesin: 'CZL1', jumlah: 1450 },
-        { id: 2, tanggal: '2026-12-25', nama_mesin: 'CZL2', jumlah: 1320 }
+        { id: 1, tanggal: '2026-12-27', nama_mesin: 'CZL1', jumlah: 1250 },
+        { id: 2, tanggal: '2026-12-28', nama_mesin: 'CZL2', jumlah: 980 }
       ],
       water_clean: [
-        { id: 1, nama_sumur: 'Sumur 01', tanggal: '2026-12-26', jumlah: 210, harga: 420000 }
+        { id: 1, nama_sumur: 'Sumur Bor A', tanggal: '2026-12-27', jumlah: 420, harga: 1500000 }
       ],
       water_waste: [
-        { id: 1, tanggal: '2026-12-26', kategori: 'Waste Input', volume_m3: 85, ph: 6.8 },
-        { id: 2, tanggal: '2026-12-26', kategori: 'Waste Output', volume_m3: 80, ph: 7.2 }
+        { id: 1, tanggal: '2026-12-27', kategori: 'Waste Input', volume_m3: 85, ph: 7.2 },
+        { id: 2, tanggal: '2026-12-28', kategori: 'Waste Output', volume_m3: 80, ph: 7.0 }
       ],
       water_recycle: [
-        { id: 1, tanggal: '2026-12-26', kategori: 'Domestik 1', volume_m3: 45, harga: 135000 }
+        { id: 1, tanggal: '2026-12-27', kategori: 'Domestik 1', volume_m3: 45, harga: 350000 }
       ],
       lb3: [
-        { id: 1, nama_limbah: 'Oli Bekas', kategori: 'B3', code: 'B105d', tanggal: '2026-12-26', quantity: 120, harga: 600000 }
+        { id: 1, nama_limbah: 'Oli Bekas', kategori: 'B3', code: 'B105d', tanggal: '2026-12-27', quantity: 120, harga: 850000 }
       ],
       energy: [
-        { id: 1, nama_energy: 'Gas Alam', tanggal: '2026-12-26', volume_m3: 540, gj: 20.52 }
+        { id: 1, nama_energy: 'Gas Alam', tanggal: '2026-12-27', volume_m3: 320, gj: 12.4 }
       ],
       emission: [
-        { id: 1, sumber_emisi: 'Cerobong 01', tanggal: '2026-12-26', parameter: 'CO2', nilai: 12.4 }
+        { id: 1, sumber_emisi: 'Boiler 1', tanggal: '2026-12-27', parameter: 'CO2', nilai: 42.5 }
       ]
     };
 
-    // Init
-    window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
-      if (!IS_PREVIEW) {
-        document.getElementById('previewBadge').classList.add('hidden');
-        checkSession();
+    // Konfigurasi Menu Utama (5 Menu + Gambar Tematik)
+    const MAIN_MENUS = [
+      {
+        key: 'produksi',
+        title: 'Produksi',
+        subtitle: 'Output CZL1 & CZL2',
+        icon: 'settings',
+        img: 'https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=900&q=80',
+        action: () => openModule('produksi')
+      },
+      {
+        key: 'water',
+        title: 'Water',
+        subtitle: 'Clean • Waste • Recycle',
+        icon: 'droplets',
+        img: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=900&q=80',
+        action: () => openWaterHub()
+      },
+      {
+        key: 'lb3',
+        title: 'LB3',
+        subtitle: 'Limbah B3 & 3R',
+        icon: 'radiation',
+        img: 'https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?auto=format&fit=crop&w=900&q=80',
+        action: () => openModule('lb3')
+      },
+      {
+        key: 'energy',
+        title: 'Energy',
+        subtitle: 'Konsumsi Volume & GJ',
+        icon: 'zap',
+        img: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=900&q=80',
+        action: () => openModule('energy')
+      },
+      {
+        key: 'emission',
+        title: 'Emission',
+        subtitle: 'Monitoring Emisi Udara',
+        icon: 'wind',
+        img: 'https://images.unsplash.com/photo-1532601224476-15c79f2f7a51?auto=format&fit=crop&w=900&q=80',
+        action: () => openModule('emission')
       }
-      renderCarousel();
-      if ('serviceWorker' in navigator && !IS_PREVIEW) {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      }
-    });
+    ];
 
-    // Toast Helper
-    function showToast(msg, type = 'info') {
+    const WATER_SUBMENUS = [
+      {
+        key: 'water_clean',
+        title: 'Clean Water',
+        subtitle: 'Sumur, Jumlah & Harga',
+        icon: 'droplet',
+        img: 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        key: 'water_waste',
+        title: 'Waste Water',
+        subtitle: 'Input/Output, Vol & pH',
+        icon: 'waves',
+        img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80'
+      },
+      {
+        key: 'water_recycle',
+        title: 'Recycle Water',
+        subtitle: 'Domestik 1/2/3 & Harga',
+        icon: 'recycle',
+        img: 'https://images.unsplash.com/photo-1468421870903-4df1664ac249?auto=format&fit=crop&w=900&q=80'
+      }
+    ];
+
+    const MODULE_SCHEMAS = {
+      produksi: {
+        title: 'Produksi',
+        parent: 'main',
+        fields: [
+          { key: 'tanggal', label: 'Tanggal', type: 'date' },
+          { key: 'nama_mesin', label: 'Nama_Mesin', type: 'select', masterKey: 'mesin_produksi' },
+          { key: 'jumlah', label: 'Jumlah', type: 'number' }
+        ]
+      },
+      water_clean: {
+        title: 'Water / Clean Water',
+        parent: 'water',
+        fields: [
+          { key: 'nama_sumur', label: 'Nama_Sumur', type: 'text' },
+          { key: 'tanggal', label: 'Tanggal', type: 'date' },
+          { key: 'jumlah', label: 'Jumlah', type: 'number' },
+          { key: 'harga', label: 'Harga', type: 'number' }
+        ]
+      },
+      water_waste: {
+        title: 'Water / Waste Water',
+        parent: 'water',
+        fields: [
+          { key: 'tanggal', label: 'Tanggal', type: 'date' },
+          { key: 'kategori', label: 'Kategori', type: 'select', masterKey: 'kategori_waste' },
+          { key: 'volume_m3', label: 'Volume/m3', type: 'number' },
+          { key: 'ph', label: 'pH', type: 'number', step: '0.1' }
+        ]
+      },
+      water_recycle: {
+        title: 'Water / Recycle Water',
+        parent: 'water',
+        fields: [
+          { key: 'tanggal', label: 'Tanggal', type: 'date' },
+          { key: 'kategori', label: 'Kategori', type: 'select', masterKey: 'kategori_recycle' },
+          { key: 'volume_m3', label: 'Volume/m3', type: 'number' },
+          { key: 'harga', label: 'Harga', type: 'number' }
+        ]
+      },
+      lb3: {
+        title: 'LB3',
+        parent: 'main',
+        fields: [
+          { key: 'nama_limbah', label: 'Nama_Limbah', type: 'text' },
+          { key: 'kategori', label: 'Kategori', type: 'select', masterKey: 'kategori_lb3' },
+          { key: 'code', label: 'Code', type: 'text' },
+          { key: 'tanggal', label: 'Tanggal', type: 'date' },
+          { key: 'quantity', label: 'Quantity', type: 'number' },
+          { key: 'harga', label: 'Harga', type: 'number' }
+        ]
+      },
+      energy: {
+        title: 'Energy',
+        parent: 'main',
+        fields: [
+          { key: 'nama_energy', label: 'Nama_Energy', type: 'text' },
+          { key: 'tanggal', label: 'Tanggal', type: 'date' },
+          { key: 'volume_m3', label: 'Volume/m3', type: 'number' },
+          { key: 'gj', label: 'GJ', type: 'number', step: '0.01' }
+        ]
+      },
+      emission: {
+        title: 'Emission',
+        parent: 'main',
+        fields: [
+          { key: 'sumber_emisi', label: 'Sumber_Emisi', type: 'text' },
+          { key: 'tanggal', label: 'Tanggal', type: 'date' },
+          { key: 'parameter', label: 'Parameter', type: 'text' },
+          { key: 'nilai', label: 'Nilai', type: 'number', step: '0.01' }
+        ]
+      }
+    };
+
+    // Helper Toast
+    function showToast(msg, isError = false) {
       const el = document.getElementById('toast');
-      el.className = 'fixed top-4 right-4 z-[100] px-4 py-3 rounded-xl glass-panel text-sm shadow-2xl flex items-center gap-2 ' +
-        (type === 'error' ? 'border-rose-400 text-rose-200' : 'border-[#E2C275]/60 text-[#F3E1A9]');
-      el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle'}" class="w-4 h-4"></i><span>${msg}</span>`;
+      el.textContent = msg;
+      el.className = `fixed top-4 right-4 z-[100] px-4 py-3 rounded-xl text-white text-sm font-medium shadow-2xl border border-white/20 ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
       el.classList.remove('hidden');
-      lucide.createIcons();
-      setTimeout(() => el.classList.add('hidden'), 3200);
+      setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
-    // Auth Login
+    // Toggle Password Visibility di halaman Login
+    document.getElementById('togglePwdBtn').addEventListener('click', () => {
+      const inp = document.getElementById('loginPassword');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    // Login Handler
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const username = document.getElementById('loginUsername').value.trim();
       const password = document.getElementById('loginPassword').value;
 
       if (IS_PREVIEW) {
-        if (username && password) {
-          const found = usersList.find(u => u.username === username);
-          currentUser = found || { id: 99, username, nama_lengkap: username, role: 'admin' };
-          applyRoleUI();
-          document.getElementById('loginView').classList.add('hidden');
-          document.getElementById('appView').classList.remove('hidden');
-          renderCarousel();
-          showToast(`Login berhasil sebagai ${currentUser.role.toUpperCase()} (Mode Preview)`);
-        }
+        const found = previewUsers.find(u => u.username === username);
+        currentUser = found || { id: 99, username, nama_lengkap: username, role: 'operator' };
+        enterApp();
         return;
       }
 
       try {
         const res = await fetch(`${API_URL}/auth/login`, {
           method: 'POST',
-          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({ username, password })
         });
         const data = await res.json();
         if (!res.ok || !data.success) {
-          showToast(data.error || 'Login gagal', 'error');
+          showToast(data.error || 'Login gagal', true);
           return;
         }
         currentUser = data.user;
-        applyRoleUI();
-        document.getElementById('loginView').classList.add('hidden');
-        document.getElementById('appView').classList.remove('hidden');
-        await loadMasterOptions();
-        renderCarousel();
-        showToast('Selamat datang, ' + (data.user.nama_lengkap || data.user.username));
+        await loadMasterFromApi();
+        enterApp();
       } catch (err) {
-        showToast('Koneksi server gagal', 'error');
+        showToast('Gagal terhubung ke server', true);
       }
     });
 
-    function applyRoleUI() {
-      const roleLabel = currentUser.role ? currentUser.role.toUpperCase() : 'USER';
-      document.getElementById('userDisplay').textContent = `${currentUser.nama_lengkap || currentUser.username} (${roleLabel})`;
-      const adminBtn = document.getElementById('navAdminBtn');
-      if (currentUser.role === 'admin') {
-        adminBtn.classList.remove('hidden');
-      } else {
-        adminBtn.classList.add('hidden');
-      }
-      const inputBtn = document.getElementById('btnInputData');
-      if (currentUser.role === 'user') {
-        inputBtn.classList.add('hidden');
-      } else {
-        inputBtn.classList.remove('hidden');
-      }
+    function enterApp() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('userBadge').textContent = `${currentUser.username} • ${currentUser.role}`;
+      document.getElementById('btnAdminNav').classList.toggle('hidden', currentUser.role !== 'admin');
+      renderMainMenuCards();
+      renderWaterCards();
+      showMainMenu();
+      lucide.createIcons();
     }
 
-    async function checkSession() {
-      try {
-        const res = await fetch(`${API_URL}/auth/me`, { credentials: 'include' });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && data.user) {
-            currentUser = {
-              id: data.user.uid,
-              username: data.user.username,
-              nama_lengkap: data.user.nama || data.user.username,
-              role: data.user.role || 'user'
-            };
-            applyRoleUI();
-            document.getElementById('loginView').classList.add('hidden');
-            document.getElementById('appView').classList.remove('hidden');
-            await loadMasterOptions();
-            renderCarousel();
-          }
-        }
-      } catch {}
-    }
-
-    async function handleLogout() {
+    async function logout() {
       if (!IS_PREVIEW) {
         await fetch(`${API_URL}/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {});
       }
-      closeDataDrawer();
+      currentUser = null;
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
-      showToast('Anda telah logout');
     }
 
-    // ============================================================
-    // 3D CAROUSEL RENDER (5 Menu Utama: Produksi, Water, LB3, Energy, Emission)
-    // ============================================================
-    function renderCarousel() {
-      const container = document.getElementById('carouselCards');
-      const dock = document.getElementById('dockDots');
+    function renderMainMenuCards() {
+      const stage = document.getElementById('carouselStage');
+      const dock = document.getElementById('carouselDock');
       const total = MAIN_MENUS.length;
 
-      container.innerHTML = MAIN_MENUS.map((m, i) => {
-        let diff = i - activeCarouselIdx;
-        if (diff > total / 2) diff -= total;
-        if (diff < -total / 2) diff += total;
+      // Render Kartu 3D Carousel Slider
+      stage.innerHTML = MAIN_MENUS.map((m, idx) => {
+        let offset = idx - activeSlideIndex;
+        if (offset > Math.floor(total / 2)) offset -= total;
+        if (offset < -Math.floor(total / 2)) offset += total;
 
-        let cls = 'carousel-card-hidden';
-        if (diff === 0) cls = 'carousel-card-active';
-        else if (diff === -1) cls = 'carousel-card-left-1';
-        else if (diff === 1) cls = 'carousel-card-right-1';
-        else if (diff === -2) cls = 'carousel-card-left-2';
-        else if (diff === 2) cls = 'carousel-card-right-2';
+        const isActive = offset === 0;
+        const absOff = Math.abs(offset);
+        const translateX = offset * (window.innerWidth < 640 ? 115 : 155);
+        const scale = isActive ? 1 : absOff === 1 ? 0.84 : 0.7;
+        const zIndex = isActive ? 30 : absOff === 1 ? 20 : 10;
+        const opacity = absOff > 2 ? 0 : isActive ? 1 : absOff === 1 ? 0.82 : 0.5;
+        const blur = isActive ? 'none' : 'brightness(0.75)';
 
-        const count = m.countKeys.reduce((sum, k) => sum + ((records[k] || []).length), 0);
-        const clickAction = diff === 0
-          ? (m.target === 'water_hub' ? `openWaterHub()` : `openModule('${m.target}')`)
-          : `setCarousel(${i})`;
         return `
-          <div onclick="${clickAction}"
-               style="background-image: linear-gradient(180deg, rgba(11,9,8,0.55) 0%, rgba(11,9,8,0.18) 42%, rgba(11,9,8,0.88) 100%), url('${m.image}'); background-size: cover; background-position: center;"
-               class="glass-card ${cls} absolute w-[220px] sm:w-[255px] h-[310px] sm:h-[355px] rounded-3xl p-5 flex flex-col justify-between cursor-pointer select-none overflow-hidden">
-            <div class="flex items-start justify-between">
-              <div>
-                <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider uppercase text-[#F3E1A9]">
-                  ${m.group}
-                </div>
-                <h3 class="text-xl font-bold text-white mt-0.5 leading-tight drop-shadow">${m.label}</h3>
-                <div class="text-[11px] text-gray-200 mt-0.5 drop-shadow">${m.subtitle}</div>
+          <button
+            onclick="${isActive ? `MAIN_MENUS[${idx}].action()` : `setActiveSlide(${idx})`}"
+            class="carousel-card absolute w-[200px] sm:w-[235px] h-[290px] sm:h-[330px] rounded-3xl overflow-hidden border ${isActive ? 'border-[#E2C275]/90 shadow-[0_20px_50px_rgba(0,0,0,0.65)]' : 'border-white/30 shadow-xl'} text-left"
+            style="transform: translateX(${translateX}px) scale(${scale}); z-index: ${zIndex}; opacity: ${opacity}; filter: ${blur};"
+          >
+            <img src="${m.img}" alt="${m.title}" class="absolute inset-0 w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/15"></div>
+            <div class="relative z-10 h-full p-5 flex flex-col justify-between">
+              <div class="flex justify-between items-start">
+                <span class="px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/25 text-[10px] font-semibold text-white/90">
+                  0${idx + 1} / 0${total}
+                </span>
+                ${isActive ? `<span class="w-7 h-7 rounded-full bg-[#E2C275] text-gray-900 flex items-center justify-center"><i data-lucide="arrow-up-right" class="w-4 h-4"></i></span>` : ''}
               </div>
-              <span class="w-8 h-8 rounded-full bg-black/35 backdrop-blur-md border border-white/25 flex items-center justify-center shrink-0">
-                <i data-lucide="arrow-up-right" class="w-4 h-4 text-white"></i>
-              </span>
-            </div>
-
-            <div class="flex items-end justify-between border-t border-white/20 pt-3">
-              <div class="flex items-center gap-2.5">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-green-700 border border-white/60 flex items-center justify-center shadow-lg shrink-0">
+              <div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/90 backdrop-blur-md border border-white/40 flex items-center justify-center mb-2.5 shadow-lg">
                   <i data-lucide="${m.icon}" class="w-5 h-5 text-white"></i>
                 </div>
-                <div class="text-xs font-bold text-[#F3E1A9]">${count} Data</div>
+                <div class="text-lg font-bold text-white leading-tight">${m.title}</div>
+                <div class="text-[11px] text-gray-200 mt-0.5">${m.subtitle}</div>
               </div>
-              <div class="text-[11px] text-gray-200 font-mono">0${i + 1}/0${total}</div>
             </div>
-          </div>
+          </button>
         `;
       }).join('');
 
-      dock.innerHTML = MAIN_MENUS.map((m, i) => `
-        <button onclick="setCarousel(${i})" class="flex flex-col items-center gap-1 group shrink-0">
-          <div class="w-10 h-10 rounded-full flex items-center justify-center border-2 transition ${i === activeCarouselIdx ? 'border-[#E2C275] scale-110 bg-white/25' : 'border-white/25 bg-white/10 opacity-70 hover:opacity-100'}">
-            <i data-lucide="${m.icon}" class="w-4 h-4 ${i === activeCarouselIdx ? 'text-[#F3E1A9]' : 'text-white'}"></i>
+      // Render Floating Bottom Dock Thumbnails
+      dock.innerHTML = MAIN_MENUS.map((m, idx) => {
+        const isActive = idx === activeSlideIndex;
+        return `
+          <button onclick="setActiveSlide(${idx})" class="flex flex-col items-center gap-1 group">
+            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden border-2 transition ${isActive ? 'border-[#E2C275] scale-110 shadow-lg shadow-[#E2C275]/30' : 'border-white/30 opacity-70 hover:opacity-100'}">
+              <img src="${m.img}" alt="${m.title}" class="w-full h-full object-cover" />
+            </div>
+            <span class="text-[10px] font-medium ${isActive ? 'text-[#E2C275]' : 'text-gray-300'}">${m.title}</span>
+          </button>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function setActiveSlide(idx) {
+      activeSlideIndex = idx;
+      renderMainMenuCards();
+    }
+
+    function slideCarousel(dir) {
+      const total = MAIN_MENUS.length;
+      activeSlideIndex = (activeSlideIndex + dir + total) % total;
+      renderMainMenuCards();
+    }
+
+    function openActiveCarouselMenu() {
+      MAIN_MENUS[activeSlideIndex].action();
+    }
+
+    function renderWaterCards() {
+      const grid = document.getElementById('waterCardsGrid');
+      grid.innerHTML = WATER_SUBMENUS.map(m => `
+        <button onclick="openModule('${m.key}')" class="group relative h-60 rounded-3xl overflow-hidden border border-white/25 text-left transition transform hover:-translate-y-1 hover:border-[#E2C275]/70 shadow-xl">
+          <img src="${m.img}" alt="${m.title}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/15"></div>
+          <div class="relative z-10 h-full p-5 flex flex-col justify-end">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-500/90 backdrop-blur-md border border-white/40 flex items-center justify-center mb-3 shadow-lg">
+              <i data-lucide="${m.icon}" class="w-5 h-5 text-white"></i>
+            </div>
+            <div class="text-xl font-bold text-white">${m.title}</div>
+            <div class="text-xs text-gray-300 mt-0.5">${m.subtitle}</div>
           </div>
-          <span class="text-[9px] tracking-wide ${i === activeCarouselIdx ? 'text-[#F3E1A9] font-semibold' : 'text-gray-300'}">${m.label}</span>
         </button>
       `).join('');
+    }
 
-      document.getElementById('heroCtaText').textContent = `Buka ${MAIN_MENUS[activeCarouselIdx].label}`;
+    function showMainMenu() {
+      document.getElementById('mainMenuView').classList.remove('hidden');
+      document.getElementById('waterHubView').classList.add('hidden');
+      document.getElementById('moduleTableView').classList.add('hidden');
       lucide.createIcons();
     }
 
-    function setCarousel(idx) {
-      activeCarouselIdx = (idx + MAIN_MENUS.length) % MAIN_MENUS.length;
-      renderCarousel();
-    }
-
-    function shiftCarousel(step) {
-      setCarousel(activeCarouselIdx + step);
-    }
-
-    function openActiveCarouselModule() {
-      const target = MAIN_MENUS[activeCarouselIdx].target;
-      if (target === 'water_hub') openWaterHub();
-      else openModule(target);
-    }
-
-    // Sub-Menu Water Hub (3 Kartu: Clean Water, Waste Water, Recycle Water)
     function openWaterHub() {
-      const waterIdx = MAIN_MENUS.findIndex(m => m.key === 'water');
-      if (waterIdx >= 0) activeCarouselIdx = waterIdx;
-      const grid = document.getElementById('waterSubMenuGrid');
-      grid.innerHTML = WATER_SUB_MENUS.map(sub => {
-        const count = (records[sub.key] || []).length;
-        return `
-          <div onclick="openModuleFromWaterHub('${sub.key}')"
-               style="background-image: linear-gradient(180deg, rgba(11,9,8,0.52) 0%, rgba(11,9,8,0.18) 45%, rgba(11,9,8,0.90) 100%), url('${sub.image}'); background-size: cover; background-position: center;"
-               class="group relative h-60 sm:h-72 rounded-2xl p-5 flex flex-col justify-between cursor-pointer border border-white/30 hover:border-[#E2C275] transition-all duration-300 hover:-translate-y-1 shadow-xl overflow-hidden">
-            <div class="flex items-start justify-between">
-              <div>
-                <h4 class="text-lg font-bold text-white drop-shadow">${sub.label}</h4>
-                <p class="text-[11px] text-gray-200 mt-0.5 drop-shadow">${sub.subtitle}</p>
-              </div>
-              <span class="w-8 h-8 rounded-full bg-black/35 border border-white/25 flex items-center justify-center group-hover:bg-[#E2C275] group-hover:text-black transition">
-                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-              </span>
-            </div>
-            <div class="flex items-end justify-between border-t border-white/20 pt-3">
-              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-400 to-green-700 border border-white/60 flex items-center justify-center shadow-lg">
-                <i data-lucide="${sub.icon}" class="w-6 h-6 text-white"></i>
-              </div>
-              <span class="text-xs font-bold text-[#F3E1A9]">${count} Data</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-      document.getElementById('waterHubDrawer').classList.remove('hidden');
+      document.getElementById('mainMenuView').classList.add('hidden');
+      document.getElementById('waterHubView').classList.remove('hidden');
+      document.getElementById('moduleTableView').classList.add('hidden');
       lucide.createIcons();
     }
 
-    function closeWaterHub() {
-      document.getElementById('waterHubDrawer').classList.add('hidden');
-      renderCarousel();
-    }
-
-    function openModuleFromWaterHub(key) {
-      document.getElementById('waterHubDrawer').classList.add('hidden');
-      openModule(key);
-    }
-
-    function handleGlobalSearch(q) {
-      const val = q.trim().toLowerCase();
-      if (!val) return;
-      const foundIdx = MAIN_MENUS.findIndex(m => m.label.toLowerCase().includes(val) || m.group.toLowerCase().includes(val));
-      if (foundIdx >= 0) setCarousel(foundIdx);
-    }
-
-    // ============================================================
-    // DATA DRAWER & TABEL
-    // ============================================================
     async function openModule(key) {
-      activeModuleKey = key;
-      const mod = MODULES.find(m => m.key === key);
-      if (!mod) return;
-
-      const idx = MAIN_MENUS.findIndex(m => m.key === key || (key.startsWith('water_') && m.key === 'water'));
-      if (idx >= 0) activeCarouselIdx = idx;
-
-      document.getElementById('drawerTitle').textContent = mod.label;
-      document.getElementById('drawerSubtitle').textContent = mod.subtitle;
-
-      // Tampilkan Sub Menu Tabs jika modul Water
-      const waterTabs = document.getElementById('waterSubTabs');
-      if (key.startsWith('water_')) {
-        waterTabs.classList.remove('hidden');
-        document.querySelectorAll('.water-tab').forEach(btn => {
-          const active = btn.dataset.tab === key;
-          btn.className = 'water-tab px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition ' +
-            (active ? 'gold-btn' : 'bg-white/10 text-gray-200 hover:bg-white/20');
-        });
-      } else {
-        waterTabs.classList.add('hidden');
-      }
-
-      document.getElementById('dataDrawer').classList.remove('hidden');
-      document.getElementById('tableSearch').value = '';
-
-      if (!IS_PREVIEW) {
-        await fetchModuleData(key);
-      }
+      currentModule = key;
+      const schema = MODULE_SCHEMAS[key];
+      document.getElementById('moduleTitle').textContent = schema.title;
+      document.getElementById('btnBackFromTable').onclick = schema.parent === 'water' ? openWaterHub : showMainMenu;
+      document.getElementById('btnInputData').classList.toggle('hidden', currentUser.role === 'user');
+      document.getElementById('mainMenuView').classList.add('hidden');
+      document.getElementById('waterHubView').classList.add('hidden');
+      document.getElementById('moduleTableView').classList.remove('hidden');
+      if (!IS_PREVIEW && key !== 'emission') await loadModuleDataFromApi(key);
       renderTable();
       lucide.createIcons();
     }
 
-    function closeDataDrawer() {
-      document.getElementById('dataDrawer').classList.add('hidden');
-      renderCarousel();
-    }
-
-    async function fetchModuleData(key) {
-      try {
-        const res = await fetch(`${API_URL}/data/${key}`, { credentials: 'include' });
-        if (res.status === 401) {
-          handleLogout();
-          return;
-        }
-        const json = await res.json();
-        if (json.success) records[key] = json.data || [];
-      } catch {
-        showToast('Gagal memuat data dari server', 'error');
+    async function loadMasterFromApi() {
+      const res = await fetch(`${API_URL}/master`, { credentials: 'include' });
+      const json = await res.json();
+      if (json.success && json.data) {
+        Object.keys(json.data).forEach(k => { masterOptions[k] = json.data[k]; });
       }
     }
 
-    async function loadMasterOptions() {
-      try {
-        const res = await fetch(`${API_URL}/master`, { credentials: 'include' });
-        const json = await res.json();
-        if (json.success && json.data) {
-          masterOptions = { ...masterOptions, ...json.data };
-        }
-      } catch {}
+    async function loadModuleDataFromApi(key) {
+      const res = await fetch(`${API_URL}/data/${key}`, { credentials: 'include' });
+      if (res.status === 401) return logout();
+      const json = await res.json();
+      if (json.success) previewData[key] = json.data || [];
     }
 
     function renderTable() {
-      const mod = MODULES.find(m => m.key === activeModuleKey);
-      if (!mod) return;
+      const schema = MODULE_SCHEMAS[currentModule];
+      const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const rows = (previewData[currentModule] || []).filter(r => JSON.stringify(r).toLowerCase().includes(q));
+      const canEditDelete = currentUser.role === 'admin';
 
-      const filter = document.getElementById('tableSearch').value.trim().toLowerCase();
-      const rows = (records[activeModuleKey] || []).filter(r => {
-        if (!filter) return true;
-        return Object.values(r).some(v => String(v ?? '').toLowerCase().includes(filter));
-      });
+      document.getElementById('tableHead').innerHTML = `<tr>${schema.fields.map(f => `<th class="px-4 py-3.5 whitespace-nowrap">${f.label}</th>`).join('')}${canEditDelete ? '<th class="px-4 py-3.5 text-right">Aksi</th>' : ''}</tr>`;
 
-      document.getElementById('tableHead').innerHTML = `
-        <tr>
-          <th class="px-4 py-3 font-semibold">#</th>
-          ${mod.columns.map(c => `<th class="px-4 py-3 font-semibold whitespace-nowrap">${c.label}</th>`).join('')}
-          ${currentUser.role === 'admin' ? '<th class="px-4 py-3 font-semibold text-right">Aksi</th>' : ''}
-        </tr>
-      `;
-
-      const tbody = document.getElementById('tableBody');
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="${mod.columns.length + 2}" class="px-4 py-10 text-center text-gray-400">Belum ada data.</td></tr>`;
-      } else {
-        tbody.innerHTML = rows.map((r, i) => `
-          <tr class="hover:bg-white/5 transition">
-            <td class="px-4 py-3 text-gray-400 text-xs">${i + 1}</td>
-            ${mod.columns.map(c => {
-              let val = r[c.name] ?? '-';
-              if (c.type === 'currency' && val !== '-') {
-                val = 'Rp ' + Number(val).toLocaleString('id-ID');
-              } else if (c.type === 'date' && typeof val === 'string') {
-                val = val.slice(0, 10);
-              }
-              return `<td class="px-4 py-3 text-gray-100 whitespace-nowrap">${val}</td>`;
-            }).join('')}
-            ${currentUser.role === 'admin' ? `
-            <td class="px-4 py-3 text-right">
-              <button onclick="deleteRecord(${r.id})" class="p-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/35 text-rose-300 transition" title="Hapus">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </td>` : ''}
-          </tr>
-        `).join('');
+        document.getElementById('tableBody').innerHTML = `<tr><td colspan="${schema.fields.length + (canEditDelete ? 1 : 0)}" class="px-4 py-8 text-center text-gray-400">Belum ada data</td></tr>`;
+        return;
       }
 
-      document.getElementById('tableCountBadge').textContent = `${rows.length} Data`;
-      lucide.createIcons();
+      document.getElementById('tableBody').innerHTML = rows.map(r => `
+        <tr class="hover:bg-white/5 transition">
+          ${schema.fields.map(f => `<td class="px-4 py-3 whitespace-nowrap">${r[f.key] ?? '-'}</td>`).join('')}
+          ${canEditDelete ? `<td class="px-4 py-3 text-right whitespace-nowrap">
+            <button onclick="openInputModal(${r.id})" class="text-[#E2C275] hover:underline text-xs mr-3">Edit</button>
+            <button onclick="deleteRow(${r.id})" class="text-rose-400 hover:underline text-xs">Hapus</button>
+          </td>` : ''}
+        </tr>
+      `).join('');
     }
 
-    // ============================================================
-    // FORM INPUT DATA & TOMBOL TAMBAH MASTER
-    // ============================================================
-    function openInputModal() {
-      const mod = MODULES.find(m => m.key === activeModuleKey);
-      document.getElementById('inputModalTitle').textContent = `Input Data — ${mod.label}`;
-      renderFormFields();
-      document.getElementById('inputModal').classList.remove('hidden');
-      lucide.createIcons();
-    }
+    function openInputModal(id = null) {
+      editingId = id;
+      const schema = MODULE_SCHEMAS[currentModule];
+      const existing = id ? (previewData[currentModule] || []).find(x => x.id === id) : null;
+      document.getElementById('inputModalTitle').textContent = (id ? 'Edit ' : 'Input ') + schema.title;
 
-    function renderFormFields() {
-      const mod = MODULES.find(m => m.key === activeModuleKey);
-      const today = new Date().toISOString().slice(0, 10);
-
-      document.getElementById('dynamicFormFields').innerHTML = mod.columns.map(c => {
-        if (c.type === 'select') {
-          const opts = masterOptions[c.masterKey] || [];
-          return `
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label class="text-xs font-medium text-gray-300 uppercase tracking-wider">${c.label}</label>
-                <button type="button" onclick="openMasterModal('${c.masterKey}', '${c.label}')"
-                        class="text-[11px] font-semibold text-[#F3E1A9] hover:text-white inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 border border-[#E2C275]/40">
-                  <i data-lucide="plus" class="w-3 h-3"></i> Tambah ${c.label}
-                </button>
-              </div>
-              <select name="${c.name}" required
-                      class="w-full h-11 px-3.5 rounded-xl bg-black/50 border border-white/25 text-white text-sm focus:outline-none focus:border-[#E2C275]">
-                ${opts.map(o => `<option value="${o}" class="bg-[#14110F]">${o}</option>`).join('')}
-              </select>
+      document.getElementById('dynamicForm').innerHTML = schema.fields.map(f => {
+        const val = existing ? (existing[f.key] ?? '') : '';
+        if (f.type === 'select') {
+          const opts = (masterOptions[f.masterKey] || []).map(o => `<option value="${o}" ${val === o ? 'selected' : ''} class="bg-[#161210]">${o}</option>`).join('');
+          return `<div>
+            <label class="block text-xs text-gray-300 mb-1">${f.label}</label>
+            <div class="flex gap-2">
+              <select name="${f.key}" required class="flex-1 h-11 px-3 rounded-xl bg-white/10 border border-white/25 text-white text-sm">${opts}</select>
+              <button type="button" onclick="openMasterModal('${f.masterKey}', '${f.label}')" class="px-3.5 h-11 rounded-xl border border-[#E2C275]/60 text-[#E2C275] hover:bg-[#E2C275]/20 text-xs font-semibold whitespace-nowrap">+ Tambah</button>
             </div>
-          `;
+          </div>`;
         }
+        return `<div>
+          <label class="block text-xs text-gray-300 mb-1">${f.label}</label>
+          <input name="${f.key}" type="${f.type}" ${f.step ? `step="${f.step}"` : ''} value="${val}" required class="w-full h-11 px-4 rounded-xl bg-white/10 border border-white/25 text-white text-sm focus:outline-none focus:border-[#E2C275]" />
+        </div>`;
+      }).join('') + `<button type="submit" class="gold-btn w-full h-11 rounded-full text-xs font-bold uppercase tracking-wider mt-2">Simpan Data</button>`;
 
-        const inputType = c.type === 'currency' ? 'number' : c.type;
-        const defaultVal = c.type === 'date' ? today : '';
-        return `
-          <div>
-            <label class="block text-xs font-medium text-gray-300 uppercase tracking-wider mb-1.5">${c.label}</label>
-            <input type="${inputType}" name="${c.name}" value="${defaultVal}" ${c.step ? `step="${c.step}"` : ''} required
-                   placeholder="Masukkan ${c.label}"
-                   class="w-full h-11 px-4 rounded-xl bg-black/50 border border-white/25 text-white text-sm placeholder-gray-400 focus:outline-none focus:border-[#E2C275]" />
-          </div>
-        `;
-      }).join('');
+      document.getElementById('inputModal').classList.remove('hidden');
+      document.getElementById('inputModal').classList.add('flex');
     }
 
     function closeInputModal() {
       document.getElementById('inputModal').classList.add('hidden');
+      document.getElementById('inputModal').classList.remove('flex');
     }
 
-    document.getElementById('dataForm').addEventListener('submit', async (e) => {
+    document.getElementById('dynamicForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const payload = {};
-      for (const [k, v] of fd.entries()) payload[k] = v;
+      const payload = Object.fromEntries(fd.entries());
 
-      if (IS_PREVIEW) {
-        payload.id = Date.now();
-        if (!records[activeModuleKey]) records[activeModuleKey] = [];
-        records[activeModuleKey].unshift(payload);
+      if (IS_PREVIEW || currentModule === 'emission') {
+        const list = previewData[currentModule] || [];
+        if (editingId) {
+          const idx = list.findIndex(x => x.id === editingId);
+          if (idx > -1) list[idx] = { ...list[idx], ...payload };
+        } else {
+          list.unshift({ id: Date.now(), ...payload });
+        }
+        previewData[currentModule] = list;
         closeInputModal();
         renderTable();
-        showToast('Data berhasil ditambahkan (Preview)');
+        showToast('Data berhasil disimpan');
         return;
       }
 
-      try {
-        const res = await fetch(`${API_URL}/data/${activeModuleKey}`, {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (res.status === 401) { handleLogout(); return; }
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          showToast(data.error || 'Gagal menyimpan data', 'error');
-          return;
-        }
-        closeInputModal();
-        await fetchModuleData(activeModuleKey);
-        renderTable();
-        showToast('Data berhasil disimpan ke TiDB Cloud');
-      } catch {
-        showToast('Gagal menghubungi server', 'error');
-      }
+      const url = editingId ? `${API_URL}/data/${currentModule}/${editingId}` : `${API_URL}/data/${currentModule}`;
+      const res = await fetch(url, {
+        method: editingId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) return showToast(data.error || 'Gagal menyimpan', true);
+      closeInputModal();
+      await loadModuleDataFromApi(currentModule);
+      renderTable();
+      showToast('Data berhasil disimpan ke database');
     });
 
-    async function deleteRecord(id) {
-      if (IS_PREVIEW) {
-        records[activeModuleKey] = (records[activeModuleKey] || []).filter(r => r.id !== id);
+    async function deleteRow(id) {
+      if (IS_PREVIEW || currentModule === 'emission') {
+        previewData[currentModule] = (previewData[currentModule] || []).filter(x => x.id !== id);
         renderTable();
-        showToast('Data dihapus (Preview)');
+        showToast('Data dihapus');
         return;
       }
-      try {
-        const res = await fetch(`${API_URL}/data/${activeModuleKey}/${id}`, {
-          method: 'DELETE',
-          credentials: 'include'
-        });
-        if (res.status === 401) { handleLogout(); return; }
-        await fetchModuleData(activeModuleKey);
-        renderTable();
-        showToast('Data berhasil dihapus');
-      } catch {
-        showToast('Gagal menghapus data', 'error');
-      }
+      const res = await fetch(`${API_URL}/data/${currentModule}/${id}`, { method: 'DELETE', credentials: 'include' });
+      const data = await res.json();
+      if (!res.ok || !data.success) return showToast(data.error || 'Gagal menghapus', true);
+      await loadModuleDataFromApi(currentModule);
+      renderTable();
+      showToast('Data berhasil dihapus');
     }
 
-    // Modal Tambah Master (Nama_Mesin / Kategori)
-    function openMasterModal(masterKey, label) {
-      currentMasterKey = masterKey;
-      document.getElementById('masterModalTitle').textContent = `Tambah ${label} Baru`;
-      document.getElementById('masterInput').value = '';
+    // Master Modal (+ Tambah Nama_Mesin / Kategori)
+    function openMasterModal(groupKey, label) {
+      currentMasterGroup = groupKey;
+      document.getElementById('masterModalTitle').textContent = `Tambah ${label}`;
+      document.getElementById('masterNewValue').value = '';
       document.getElementById('masterModal').classList.remove('hidden');
-      document.getElementById('masterInput').focus();
+      document.getElementById('masterModal').classList.add('flex');
     }
 
     function closeMasterModal() {
       document.getElementById('masterModal').classList.add('hidden');
+      document.getElementById('masterModal').classList.remove('flex');
     }
 
-    async function saveMasterOption() {
-      const val = document.getElementById('masterInput').value.trim();
-      if (!val || !currentMasterKey) return;
-
-      if (!masterOptions[currentMasterKey]) masterOptions[currentMasterKey] = [];
-      if (!masterOptions[currentMasterKey].includes(val)) {
-        masterOptions[currentMasterKey].push(val);
-      }
+    document.getElementById('masterForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const val = document.getElementById('masterNewValue').value.trim();
+      if (!val) return;
+      if (!masterOptions[currentMasterGroup]) masterOptions[currentMasterGroup] = [];
+      if (!masterOptions[currentMasterGroup].includes(val)) masterOptions[currentMasterGroup].push(val);
 
       if (!IS_PREVIEW) {
-        try {
-          await fetch(`${API_URL}/master`, {
-            method: 'POST',
-            credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ group_key: currentMasterKey, label: val })
-          });
-        } catch {}
+        await fetch(`${API_URL}/master`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ group_key: currentMasterGroup, label: val })
+        });
       }
-
       closeMasterModal();
-      renderFormFields();
-      lucide.createIcons();
-      showToast(`"${val}" berhasil ditambahkan`);
+      openInputModal(editingId);
+      showToast(`Pilihan "${val}" ditambahkan`);
+    });
+
+    // Admin Modal (Kelola User)
+    async function openAdminModal() {
+      document.getElementById('adminModal').classList.remove('hidden');
+      document.getElementById('adminModal').classList.add('flex');
+      await renderAdminUsers();
     }
 
-    // ============================================================
-    // ADMIN: KELOLA USER
-    // ============================================================
-    async function openAdminDrawer() {
-      if (currentUser.role !== 'admin') {
-        showToast('Akses ditolak', 'error');
-        return;
-      }
-      document.getElementById('adminDrawer').classList.remove('hidden');
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.add('hidden');
+      document.getElementById('adminModal').classList.remove('flex');
+    }
+
+    async function renderAdminUsers() {
+      let users = previewUsers;
       if (!IS_PREVIEW) {
-        try {
-          const res = await fetch(`${API_URL}/users`, { credentials: 'include' });
-          const json = await res.json();
-          if (json.success) usersList = json.data || [];
-        } catch {}
+        const res = await fetch(`${API_URL}/users`, { credentials: 'include' });
+        const json = await res.json();
+        if (json.success) users = json.data || [];
       }
-      renderUsersTable();
-    }
-
-    function closeAdminDrawer() {
-      document.getElementById('adminDrawer').classList.add('hidden');
-    }
-
-    function renderUsersTable() {
-      const badgeMap = {
-        admin: 'bg-[#E2C275]/20 text-[#F3E1A9] border-[#E2C275]/40',
-        operator: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
-        user: 'bg-sky-500/20 text-sky-300 border-sky-400/40'
-      };
-      document.getElementById('adminUsersBody').innerHTML = usersList.map((u, i) => `
-        <tr class="hover:bg-white/5 transition">
-          <td class="px-4 py-3 text-gray-400 text-xs">${i + 1}</td>
-          <td class="px-4 py-3 text-white font-medium">${u.username}</td>
-          <td class="px-4 py-3 text-gray-200">${u.nama_lengkap}</td>
-          <td class="px-4 py-3">
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase border ${badgeMap[u.role] || badgeMap.user}">${u.role}</span>
-          </td>
-          <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
-            <button onclick="openUserModal(${u.id})" class="p-2 rounded-lg bg-white/10 hover:bg-white/25 text-[#F3E1A9] transition" title="Edit">
-              <i data-lucide="pencil" class="w-4 h-4"></i>
-            </button>
-            <button onclick="deleteUser(${u.id})" class="p-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/35 text-rose-300 transition" title="Hapus">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
+      document.getElementById('adminUsersBody').innerHTML = users.map(u => `
+        <tr>
+          <td class="p-3 font-medium">${u.username}</td>
+          <td class="p-3">${u.nama_lengkap}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-white/10 uppercase text-[10px]">${u.role}</span></td>
+          <td class="p-3 text-right">
+            ${u.username !== currentUser.username ? `<button onclick="deleteUser(${u.id})" class="text-rose-400 hover:underline">Hapus</button>` : '<span class="text-gray-500">Aktif</span>'}
           </td>
         </tr>
       `).join('');
-      lucide.createIcons();
     }
 
-    function openUserModal(id = null) {
-      document.getElementById('editUserId').value = id || '';
-      const passInput = document.getElementById('formPassword');
-      if (id) {
-        const u = usersList.find(x => x.id === id);
-        if (!u) return;
-        document.getElementById('userModalTitle').textContent = 'Edit User';
-        document.getElementById('formUsername').value = u.username;
-        document.getElementById('formUsername').disabled = true;
-        document.getElementById('formNamaLengkap').value = u.nama_lengkap;
-        document.getElementById('formRole').value = u.role;
-        passInput.value = '';
-        passInput.required = false;
-        document.getElementById('passHint').textContent = '(kosongkan jika tidak diubah)';
-      } else {
-        document.getElementById('userModalTitle').textContent = 'Tambah User Baru';
-        document.getElementById('formUsername').value = '';
-        document.getElementById('formUsername').disabled = false;
-        document.getElementById('formNamaLengkap').value = '';
-        document.getElementById('formRole').value = 'operator';
-        passInput.value = '';
-        passInput.required = true;
-        document.getElementById('passHint').textContent = '';
-      }
-      document.getElementById('userModal').classList.remove('hidden');
-    }
-
-    function closeUserModal() {
-      document.getElementById('userModal').classList.add('hidden');
-    }
-
-    document.getElementById('userForm').addEventListener('submit', async (e) => {
+    document.getElementById('addUserForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const id = document.getElementById('editUserId').value;
       const payload = {
-        username: document.getElementById('formUsername').value.trim(),
-        nama_lengkap: document.getElementById('formNamaLengkap').value.trim(),
-        password: document.getElementById('formPassword').value,
-        role: document.getElementById('formRole').value
+        username: document.getElementById('uUsername').value.trim(),
+        nama_lengkap: document.getElementById('uNama').value.trim(),
+        password: document.getElementById('uPassword').value,
+        role: document.getElementById('uRole').value
       };
-
       if (IS_PREVIEW) {
-        if (id) {
-          const idx = usersList.findIndex(u => u.id === Number(id));
-          if (idx >= 0) usersList[idx] = { ...usersList[idx], nama_lengkap: payload.nama_lengkap, role: payload.role };
-        } else {
-          usersList.push({ id: Date.now(), username: payload.username, nama_lengkap: payload.nama_lengkap, role: payload.role });
-        }
-        closeUserModal();
-        renderUsersTable();
-        showToast(id ? 'User diperbarui (Preview)' : 'User ditambahkan (Preview)');
-        return;
-      }
-
-      try {
-        const res = await fetch(id ? `${API_URL}/users/${id}` : `${API_URL}/users`, {
-          method: id ? 'PUT' : 'POST',
-          credentials: 'include',
+        previewUsers.push({ id: Date.now(), username: payload.username, nama_lengkap: payload.nama_lengkap, role: payload.role });
+      } else {
+        const res = await fetch(`${API_URL}/users`, {
+          method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify(payload)
         });
         const data = await res.json();
-        if (!res.ok || !data.success) {
-          showToast(data.error || 'Gagal menyimpan user', 'error');
-          return;
-        }
-        closeUserModal();
-        openAdminDrawer();
-        showToast(id ? 'User berhasil diperbarui' : 'User baru berhasil ditambahkan');
-      } catch {
-        showToast('Gagal menghubungi server', 'error');
+        if (!res.ok || !data.success) return showToast(data.error || 'Gagal menambah user', true);
       }
+      e.target.reset();
+      await renderAdminUsers();
+      showToast('User berhasil ditambahkan');
     });
 
     async function deleteUser(id) {
-      if (id === currentUser.id) {
-        showToast('Tidak dapat menghapus akun sendiri', 'error');
-        return;
-      }
       if (IS_PREVIEW) {
-        usersList = usersList.filter(u => u.id !== id);
-        renderUsersTable();
-        showToast('User dihapus (Preview)');
-        return;
+        const idx = previewUsers.findIndex(u => u.id === id);
+        if (idx > -1) previewUsers.splice(idx, 1);
+      } else {
+        await fetch(`${API_URL}/users/${id}`, { method: 'DELETE', credentials: 'include' });
       }
-      try {
-        const res = await fetch(`${API_URL}/users/${id}`, { method: 'DELETE', credentials: 'include' });
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          showToast(data.error || 'Gagal menghapus user', 'error');
-          return;
-        }
-        openAdminDrawer();
-        showToast('User berhasil dihapus');
-      } catch {
-        showToast('Gagal menghubungi server', 'error');
-      }
+      await renderAdminUsers();
+      showToast('User dihapus');
     }
+
+    lucide.createIcons();
   </script>
 </body>
 </html>
