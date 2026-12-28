@@ -150,6 +150,59 @@ async function handleApi(request, env, url, corsHeaders) {
     return json({ success: true, user: session }, 200, corsHeaders);
   }
 
+  // 4b. Manajemen User (Khusus Admin)
+  if (path.startsWith('/api/users')) {
+    if (session.role !== 'admin') {
+      return json({ success: false, error: 'Akses ditolak. Hanya Admin yang dapat mengelola user.' }, 403, corsHeaders);
+    }
+    const conn = getDb(env);
+    const uMatch = path.match(/^\/api\/users(?:\/(\d+))?$/);
+    const uid = uMatch && uMatch[1] ? Number(uMatch[1]) : null;
+
+    if (method === 'GET') {
+      const rows = await conn.execute('SELECT id, username, nama_lengkap, role, created_at FROM users ORDER BY id ASC');
+      return json({ success: true, data: rows }, 200, corsHeaders);
+    }
+
+    if (method === 'POST') {
+      const body = await request.json();
+      const username = String(body.username || '').trim();
+      const nama_lengkap = String(body.nama_lengkap || '').trim();
+      const password = String(body.password || '');
+      const role = ['admin', 'operator', 'user'].includes(body.role) ? body.role : 'user';
+      if (!username || !password || !nama_lengkap) {
+        return json({ success: false, error: 'Username, nama lengkap, dan password wajib diisi' }, 400, corsHeaders);
+      }
+      const password_hash = await sha256Hex(password);
+      const res = await conn.execute(
+        'INSERT INTO users (username, password_hash, nama_lengkap, role) VALUES (?, ?, ?, ?)',
+        [username, password_hash, nama_lengkap, role]
+      );
+      return json({ success: true, id: res.insertId }, 201, corsHeaders);
+    }
+
+    if (method === 'PUT' && uid) {
+      const body = await request.json();
+      const sets = [];
+      const vals = [];
+      if (body.nama_lengkap !== undefined) { sets.push('nama_lengkap = ?'); vals.push(String(body.nama_lengkap).trim()); }
+      if (body.role && ['admin', 'operator', 'user'].includes(body.role)) { sets.push('role = ?'); vals.push(body.role); }
+      if (body.password) { sets.push('password_hash = ?'); vals.push(await sha256Hex(String(body.password))); }
+      if (!sets.length) return json({ success: false, error: 'Tidak ada data yang diubah' }, 400, corsHeaders);
+      vals.push(uid);
+      await conn.execute(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`, vals);
+      return json({ success: true, id: uid }, 200, corsHeaders);
+    }
+
+    if (method === 'DELETE' && uid) {
+      if (uid === session.uid) {
+        return json({ success: false, error: 'Tidak dapat menghapus akun sendiri' }, 400, corsHeaders);
+      }
+      await conn.execute('DELETE FROM users WHERE id = ?', [uid]);
+      return json({ success: true, id: uid }, 200, corsHeaders);
+    }
+  }
+
   // 5. Proxy Upload ke Google Drive (via GAS Bridge)
   if (path === '/api/upload' && method === 'POST') {
     const body = await request.json();
@@ -229,6 +282,9 @@ async function handleApi(request, env, url, corsHeaders) {
     }
 
     if (method === 'POST') {
+      if (session.role === 'user') {
+        return json({ success: false, error: 'Level User hanya dapat melihat data.' }, 403, corsHeaders);
+      }
       const body = await request.json();
       const cols = [];
       const vals = [];
@@ -250,6 +306,9 @@ async function handleApi(request, env, url, corsHeaders) {
     }
 
     if (method === 'PUT' && id) {
+      if (session.role !== 'admin') {
+        return json({ success: false, error: 'Hanya Admin yang dapat mengedit data.' }, 403, corsHeaders);
+      }
       const body = await request.json();
       const sets = [];
       const vals = [];
@@ -268,6 +327,9 @@ async function handleApi(request, env, url, corsHeaders) {
     }
 
     if (method === 'DELETE' && id) {
+      if (session.role !== 'admin') {
+        return json({ success: false, error: 'Hanya Admin yang dapat menghapus data.' }, 403, corsHeaders);
+      }
       await conn.execute(`DELETE FROM ${cfg.table} WHERE id = ?`, [id]);
       return json({ success: true, id }, 200, corsHeaders);
     }
