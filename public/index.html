@@ -186,7 +186,7 @@
   <!-- ========================================================= -->
   <div id="appView" class="hidden min-h-screen flex flex-col relative">
     <!-- Background ambient -->
-    <div id="appBg" class="fixed inset-0 -z-10 bg-cover bg-center transition-all duration-700" style="background-image: linear-gradient(to bottom, rgba(11,9,8,0.82), rgba(11,9,8,0.94));"></div>
+    <div id="appBg" class="fixed inset-0 z-0 bg-cover bg-center transition-all duration-700" style="background-image: linear-gradient(to bottom, rgba(11,9,8,0.68), rgba(11,9,8,0.88));"></div>
 
     <!-- Header Top Navigation -->
     <header class="sticky top-0 z-30 border-b border-white/10 bg-black/40 backdrop-blur-xl">
@@ -216,7 +216,7 @@
     </header>
 
     <!-- Main Container -->
-    <main class="mx-auto flex w-full max-w-7xl flex-1 flex-col px-3 py-5 sm:px-6 sm:py-8">
+    <main class="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col px-3 py-5 sm:px-6 sm:py-8">
 
       <!-- VIEW A: MENU UTAMA (3D Carousel Slider + Touch Swipe) -->
       <section id="mainMenuView" class="flex flex-1 flex-col justify-between">
@@ -329,7 +329,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="border-t border-white/10 bg-black/50 px-4 py-3 text-center text-[11px] text-gray-400">
+    <footer class="relative z-10 border-t border-white/10 bg-black/50 px-4 py-3 text-center text-[11px] text-gray-400">
       HSE Environment Management System • Cloudflare Workers &amp; TiDB Cloud
     </footer>
   </div>
