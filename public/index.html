@@ -778,6 +778,12 @@
     document.getElementById('btnBackFromWater').addEventListener('click', () => showMainMenu(true));
 
     // Carousel 3D + Touch Swipe
+    function updateAppBackground(imageUrl) {
+      const bg = document.getElementById('appBg');
+      if (!bg || !imageUrl) return;
+      bg.style.backgroundImage = `linear-gradient(to bottom, rgba(11,9,8,0.68), rgba(11,9,8,0.88)), url('${imageUrl}')`;
+    }
+
     function renderCarousel() {
       const stage = document.getElementById('carouselStage');
       const dock = document.getElementById('carouselDock');
@@ -786,6 +792,7 @@
 
       document.getElementById('heroTitle').textContent = active.title;
       document.getElementById('heroDesc').textContent = active.desc;
+      updateAppBackground(active.image);
 
       stage.innerHTML = MAIN_MENUS.map((m, i) => {
         let offset = i - activeSlide;
@@ -870,6 +877,13 @@
       activeModuleKey = key;
       const cfg = MODULES[key];
       if (!cfg) return;
+
+      const menuMatch =
+        MAIN_MENUS.find(m => m.key === key) ||
+        WATER_SUBMENUS.find(s => s.key === key);
+      if (menuMatch && menuMatch.image) {
+        updateAppBackground(menuMatch.image);
+      }
 
       hideAllViews();
       document.getElementById('moduleTableView').classList.remove('hidden');
