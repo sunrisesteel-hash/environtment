@@ -150,6 +150,33 @@ async function handleApi(request, env, url, corsHeaders) {
     return json({ success: true, user: session }, 200, corsHeaders);
   }
 
+  // 4a. Ganti Password Sendiri (Semua Role yang Sedang Login)
+  if (path === '/api/auth/change-password' && method === 'POST') {
+    const body = await request.json();
+    const oldPassword = String(body.old_password || '');
+    const newPassword = String(body.new_password || '');
+
+    if (!oldPassword || !newPassword) {
+      return json({ success: false, error: 'Password lama dan password baru wajib diisi' }, 400, corsHeaders);
+    }
+
+    const conn = getDb(env);
+    const rows = await conn.execute('SELECT password_hash FROM users WHERE id = ? LIMIT 1', [session.uid]);
+    const user = rows[0];
+    if (!user) {
+      return json({ success: false, error: 'User tidak ditemukan' }, 404, corsHeaders);
+    }
+
+    const oldHash = await sha256Hex(oldPassword);
+    if (oldHash !== user.password_hash) {
+      return json({ success: false, error: 'Password lama salah' }, 400, corsHeaders);
+    }
+
+    const newHash = await sha256Hex(newPassword);
+    await conn.execute('UPDATE users SET password_hash = ? WHERE id = ?', [newHash, session.uid]);
+    return json({ success: true, message: 'Password berhasil diperbarui' }, 200, corsHeaders);
+  }
+
   // 4b. Manajemen User (Khusus Admin)
   if (path.startsWith('/api/users')) {
     if (session.role !== 'admin') {
