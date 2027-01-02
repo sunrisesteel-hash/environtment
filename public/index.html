@@ -205,6 +205,9 @@
           <button data-nav="home" class="top-nav-btn hidden sm:inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium uppercase tracking-wider text-white/80 hover:bg-white/10 hover:text-white">
             <i data-lucide="layout-grid" class="h-4 w-4"></i> Menu
           </button>
+          <button id="btnChangePwNav" class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3.5 py-2 text-xs font-medium text-white/90 hover:bg-white/15">
+            <i data-lucide="key-round" class="h-4 w-4"></i> <span class="hidden sm:inline">Ganti Password</span>
+          </button>
           <button id="btnAdminNav" class="hidden inline-flex items-center gap-1.5 rounded-full border border-[#E2C275]/50 bg-[#E2C275]/15 px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-[#E2C275] hover:bg-[#E2C275]/25">
             <i data-lucide="shield-check" class="h-4 w-4"></i> <span class="hidden sm:inline">Admin</span>
           </button>
@@ -381,14 +384,14 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL 3: ADMIN KELOLA USER                                -->
+  <!-- MODAL 3: ADMIN KELOLA USER (Tambah, Edit & Reset PW)      -->
   <!-- ========================================================= -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
     <div class="glass-panel w-full max-w-3xl rounded-3xl bg-[#14110f]/95 p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="mb-5 flex items-center justify-between">
         <div>
           <h3 class="font-serif text-2xl font-bold text-white">Admin • Kelola User</h3>
-          <p class="text-xs text-gray-400">Admin (edit, tambah, hapus), Operator (input &amp; lihat), User (lihat saja).</p>
+          <p class="text-xs text-gray-400">Admin (edit, tambah, hapus, reset password), Operator (input &amp; lihat), User (lihat saja).</p>
         </div>
         <button id="btnCloseAdminModal" class="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-gray-300 hover:bg-white/20">
           <i data-lucide="x" class="h-4 w-4"></i>
@@ -396,7 +399,7 @@
       </div>
 
       <form id="adminUserForm" class="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-white/15 bg-black/30 p-4 sm:grid-cols-2">
-        <input id="adminUsername" type="text" required placeholder="Username" class="h-11 rounded-xl border border-white/20 bg-black/40 px-3.5 text-sm text-white outline-none focus:border-[#E2C275]" />
+        <input id="adminUsername" type="text" required placeholder="Username" class="h-11 rounded-xl border border-white/20 bg-black/40 px-3.5 text-sm text-white outline-none focus:border-[#E2C275] disabled:opacity-60" />
         <input id="adminNama" type="text" required placeholder="Nama Lengkap" class="h-11 rounded-xl border border-white/20 bg-black/40 px-3.5 text-sm text-white outline-none focus:border-[#E2C275]" />
         <input id="adminPassword" type="password" required placeholder="Password" class="h-11 rounded-xl border border-white/20 bg-black/40 px-3.5 text-sm text-white outline-none focus:border-[#E2C275]" />
         <select id="adminRole" class="h-11 rounded-xl border border-white/20 bg-[#1a1613] px-3.5 text-sm text-white outline-none focus:border-[#E2C275]">
@@ -404,8 +407,9 @@
           <option value="user">User (Lihat Saja)</option>
           <option value="admin">Admin (Full Akses)</option>
         </select>
-        <div class="sm:col-span-2 flex justify-end">
-          <button type="submit" class="btn-gold h-11 rounded-full px-6 text-xs font-bold uppercase tracking-wider">Tambah User</button>
+        <div class="sm:col-span-2 flex justify-end gap-2">
+          <button type="button" id="btnCancelAdminEdit" class="hidden h-11 rounded-full border border-white/25 px-5 text-xs font-semibold text-white hover:bg-white/10">Batal Edit</button>
+          <button type="submit" id="btnAdminUserSubmit" class="btn-gold h-11 rounded-full px-6 text-xs font-bold uppercase tracking-wider">Tambah User</button>
         </div>
       </form>
 
@@ -442,6 +446,34 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL 5: GANTI PASSWORD SAYA (Semua Role)                 -->
+  <!-- ========================================================= -->
+  <div id="changePwModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="glass-panel w-full max-w-md rounded-3xl bg-[#14110f]/95 p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="font-serif text-xl font-bold text-white">Ganti Password Saya</h3>
+        <button id="btnCloseChangePwModal" class="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-gray-300 hover:bg-white/20">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <form id="changePwForm" class="space-y-4">
+        <div>
+          <label class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-gray-300">Password Lama</label>
+          <input id="cpOldPassword" type="password" required placeholder="Masukkan password saat ini" class="h-11 w-full rounded-xl border border-white/20 bg-black/40 px-4 text-sm text-white outline-none focus:border-[#E2C275]" />
+        </div>
+        <div>
+          <label class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-gray-300">Password Baru</label>
+          <input id="cpNewPassword" type="password" required placeholder="Masukkan password baru" class="h-11 w-full rounded-xl border border-white/20 bg-black/40 px-4 text-sm text-white outline-none focus:border-[#E2C275]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelChangePw" class="h-11 rounded-full border border-white/25 px-5 text-xs font-semibold text-white hover:bg-white/10">Batal</button>
+          <button type="submit" class="btn-gold h-11 rounded-full px-6 text-xs font-bold uppercase tracking-wider">Simpan Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-[70] hidden rounded-2xl border border-white/20 bg-black/85 px-4 py-3 text-xs font-semibold text-white shadow-xl backdrop-blur-md"></div>
 
@@ -458,6 +490,7 @@
     let activeSlide = 0;
     let activeModuleKey = null;
     let editingRowId = null;
+    let editingUserId = null;
     let allowExit = false;
 
     // Master options default (sinkron dengan TiDB Cloud saat live)
@@ -1096,8 +1129,40 @@
       }
     });
 
-    // Modal Admin (Kelola User)
+    // Modal Admin (Kelola User: Tambah, Edit, Reset PW, Hapus)
+    function resetAdminUserForm() {
+      editingUserId = null;
+      document.getElementById('adminUserForm').reset();
+      const uInput = document.getElementById('adminUsername');
+      uInput.disabled = false;
+      uInput.required = true;
+      const pInput = document.getElementById('adminPassword');
+      pInput.required = true;
+      pInput.placeholder = 'Password';
+      document.getElementById('btnAdminUserSubmit').textContent = 'Tambah User';
+      document.getElementById('btnCancelAdminEdit').classList.add('hidden');
+    }
+
+    function editAdminUser(id) {
+      const u = (window._adminUsers || []).find(item => item.id === id);
+      if (!u) return;
+      editingUserId = u.id;
+      const uInput = document.getElementById('adminUsername');
+      uInput.value = u.username;
+      uInput.disabled = true;
+      uInput.required = false;
+      document.getElementById('adminNama').value = u.nama_lengkap;
+      document.getElementById('adminRole').value = u.role;
+      const pInput = document.getElementById('adminPassword');
+      pInput.value = '';
+      pInput.required = false;
+      pInput.placeholder = 'Password baru (kosongkan jika tetap)';
+      document.getElementById('btnAdminUserSubmit').textContent = 'Simpan Perubahan';
+      document.getElementById('btnCancelAdminEdit').classList.remove('hidden');
+    }
+
     async function openAdminModal() {
+      resetAdminUserForm();
       document.getElementById('adminModal').classList.remove('hidden');
       document.getElementById('adminModal').classList.add('flex');
       history.pushState({ modal: 'admin' }, '');
@@ -1115,13 +1180,15 @@
         const res = await apiFetch('/users');
         users = res.data || [];
       }
+      window._adminUsers = users;
       document.getElementById('adminUsersBody').innerHTML = users.map(u => `
         <tr class="hover:bg-white/5">
           <td class="px-4 py-2.5 font-medium text-white">${u.username}</td>
           <td class="px-4 py-2.5 text-gray-300">${u.nama_lengkap}</td>
           <td class="px-4 py-2.5"><span class="rounded-full bg-[#E2C275]/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase text-[#E2C275]">${u.role}</span></td>
-          <td class="px-4 py-2.5 text-right">
-            ${u.username !== currentUser.username ? `<button onclick="deleteAdminUser(${u.id})" class="rounded-lg bg-rose-500/20 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-500/30">Hapus</button>` : '<span class="text-[11px] text-gray-500">Aktif</span>'}
+          <td class="px-4 py-2.5 text-right whitespace-nowrap">
+            <button onclick="editAdminUser(${u.id})" class="mr-1 rounded-lg bg-white/10 px-2.5 py-1 text-xs text-[#E2C275] hover:bg-white/20">Edit / Reset PW</button>
+            ${u.username !== currentUser.username ? `<button onclick="deleteAdminUser(${u.id})" class="rounded-lg bg-rose-500/20 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-500/30">Hapus</button>` : '<span class="ml-1 text-[11px] text-gray-500">Aktif</span>'}
           </td>
         </tr>
       `).join('');
@@ -1144,24 +1211,71 @@
 
     document.getElementById('btnAdminNav').addEventListener('click', openAdminModal);
     document.getElementById('btnCloseAdminModal').addEventListener('click', closeAdminModal);
+    document.getElementById('btnCancelAdminEdit').addEventListener('click', resetAdminUserForm);
 
     document.getElementById('adminUserForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const payload = {
-        username: document.getElementById('adminUsername').value.trim(),
-        nama_lengkap: document.getElementById('adminNama').value.trim(),
-        password: document.getElementById('adminPassword').value,
-        role: document.getElementById('adminRole').value
-      };
+      const username = document.getElementById('adminUsername').value.trim();
+      const nama_lengkap = document.getElementById('adminNama').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      const role = document.getElementById('adminRole').value;
       try {
-        if (IS_PREVIEW) {
-          dummyUsers.push({ id: Date.now(), ...payload });
+        if (editingUserId) {
+          const payload = { nama_lengkap, role };
+          if (password) payload.password = password;
+          if (IS_PREVIEW) {
+            const idx = dummyUsers.findIndex(u => u.id === editingUserId);
+            if (idx > -1) dummyUsers[idx] = { ...dummyUsers[idx], ...payload };
+          } else {
+            await apiFetch(`/users/${editingUserId}`, { method: 'PUT', body: JSON.stringify(payload) });
+          }
+          showToast('Data user / password berhasil diperbarui.');
         } else {
-          await apiFetch('/users', { method: 'POST', body: JSON.stringify(payload) });
+          const payload = { username, nama_lengkap, password, role };
+          if (IS_PREVIEW) {
+            dummyUsers.push({ id: Date.now(), ...payload });
+          } else {
+            await apiFetch('/users', { method: 'POST', body: JSON.stringify(payload) });
+          }
+          showToast('User baru berhasil ditambahkan.');
         }
-        e.target.reset();
-        showToast('User baru berhasil ditambahkan.');
+        resetAdminUserForm();
         await loadAdminUsers();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    // Modal Ganti Password Sendiri
+    function openChangePwModal() {
+      document.getElementById('changePwForm').reset();
+      document.getElementById('changePwModal').classList.remove('hidden');
+      document.getElementById('changePwModal').classList.add('flex');
+      history.pushState({ modal: 'changePw' }, '');
+    }
+
+    function closeChangePwModal() {
+      document.getElementById('changePwModal').classList.add('hidden');
+      document.getElementById('changePwModal').classList.remove('flex');
+    }
+
+    document.getElementById('btnChangePwNav').addEventListener('click', openChangePwModal);
+    document.getElementById('btnCloseChangePwModal').addEventListener('click', closeChangePwModal);
+    document.getElementById('btnCancelChangePw').addEventListener('click', closeChangePwModal);
+
+    document.getElementById('changePwForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const old_password = document.getElementById('cpOldPassword').value;
+      const new_password = document.getElementById('cpNewPassword').value;
+      try {
+        if (!IS_PREVIEW) {
+          await apiFetch('/auth/change-password', {
+            method: 'POST',
+            body: JSON.stringify({ old_password, new_password })
+          });
+        }
+        closeChangePwModal();
+        showToast('Password Anda berhasil diubah.');
       } catch (err) {
         showToast(err.message, true);
       }
@@ -1204,6 +1318,10 @@
         closeAdminModal();
         return;
       }
+      if (!document.getElementById('changePwModal').classList.contains('hidden')) {
+        closeChangePwModal();
+        return;
+      }
       if (!document.getElementById('moduleTableView').classList.contains('hidden')) {
         const cfg = MODULES[activeModuleKey];
         if (cfg && cfg.parent === 'water_hub') showWaterHub(false);
@@ -1233,3 +1351,4 @@
   </script>
 </body>
 </html>
+```[cite: 2]
